@@ -5,6 +5,10 @@
 <title>Duit Harian</title>
 <meta name="claude:search" content="Daily expense and income tracker in Malaysian Ringgit, also a budget tracker and money diary. Record money in and out, set a budget per category, tick off monthly commitments paid from salary, and see the balance, a daily spending chart and a transaction list. Ice blue background with dark ink and a pink accent.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#06222e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f5fa);--soft:light-dark(#39535e,#a3c2ce);--card:light-dark(#fff,#0d3240);--line:light-dark(#afcdd8,#285060);--pink:#ff2e7e;--sky:light-dark(#2b8fb3,#63c3e4)}
@@ -428,5 +432,6 @@ let last=day();document.addEventListener('visibilitychange',()=>{if(!document.hi
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script>
+<script>navigator.serviceWorker?.register('sw.js').catch(()=>{})</script>
 </body>
 </html>
