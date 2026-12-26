@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "Duit Harian",
-  "short_name": "Duit Harian",
-  "description": "Daily money and commitment tracker",
+  "name": "Kira by Fakhrul",
+  "short_name": "Kira",
+  "description": "Spending tracker by Fakhrul",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#06222e",
-  "theme_color": "#06222e",
+  "background_color": "#041820",
+  "theme_color": "#041820",
   "icons": [
     {
       "src": "icon-192.png",
