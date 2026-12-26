@@ -88,7 +88,7 @@ select{font:inherit;font-size:16px;color:var(--ink);width:100%;min-height:46px;b
 <p id="status" role="status">Loading records…</p>
 <div class="cols" id="pk" hidden>
 <div class="col">
-  <section id="kosong"><h2>This month's commitments</h2><p class="note" style="margin:8px 0 14px">List the fixed payments, allowances and savings that come out of your salary, then tick each one when it is paid.</p><div class="chips"><button class="main" id="salin" type="button"></button><button id="mula" type="button">Start an empty list</button></div></section>
+  <section id="kosong"><h2>This month's commitments</h2><p class="note" style="margin:8px 0 14px">List the fixed payments, allowances and savings that come out of your salary, then tick each one when it is paid.</p><div class="chips"><button class="main" id="salin" type="button"></button><button id="mula" type="button">Start an empty list</button><button id="muat" type="button">Import data file</button></div><p class="note" style="margin-top:12px">Have your old tracker as a .json file? Tap Import data file and choose it.</p></section>
   <section id="ada" hidden>
     <label>Net salary this month (RM)<input id="gaji" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
     <div class="hd" style="margin-top:24px"><h2>Commitment list</h2><button id="tambah" type="button">Add</button></div>
@@ -398,9 +398,9 @@ $('csv').onclick=async()=>{
 };
 
 $('sandar').onclick=()=>dl?.save({filename:`duit-harian-backup-${day()}.json`,data:JSON.stringify(sandaran.eksport())});
-$('pulih').onclick=()=>$('fail').click();
+$('pulih').onclick=$('muat').onclick=()=>$('fail').click();
 $('fail').onchange=async()=>{const x=$('fail').files[0];if(!x)return;
-  try{const n=sandaran.import(JSON.parse(await x.text()));toast(n?`Restored ${n.n} daily records and ${n.b} months of commitments.`:'This file is not a Duit Harian backup.');draw()}catch(e){toast('The backup could not be restored.')}
+  try{const n=sandaran.import(JSON.parse(await x.text()));toast(n?`Restored ${n.n} daily records and ${n.b} months of commitments.`:'This file is not a Duit Harian backup.');if(n?.b)view='k';draw();if(n)scrollTo(0,0)}catch(e){toast('The backup could not be restored.')}
   $('fail').value=''};
 // kekalkan borang bila halaman dikemas kini
 const hot=window.claude?.hot;
