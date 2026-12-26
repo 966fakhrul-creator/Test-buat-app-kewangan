@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Duit Harian</title>
-<meta name="claude:search" content="Daily expense and income tracker in Malaysian Ringgit, also a budget tracker and money diary. Record money in and out, set a budget per category, tick off monthly commitments paid from salary, and see the balance, a daily spending chart and a transaction list. Ice blue background with dark ink and a pink accent.">
+<meta name="claude:search" content="Daily expense and income tracker in Malaysian Ringgit, also a budget tracker and money diary. Record money in and out, set a budget per category, set fixed amounts that are deducted every month, tick off commitments paid from salary, and see the balance, a daily spending chart and a transaction list. Ice blue background with dark ink and a pink accent.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#06222e">
@@ -89,6 +89,25 @@ select{font:inherit;font-size:16px;color:var(--ink);width:100%;min-height:46px;b
 #kf{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:16px;margin-top:16px}#kf input,#kf select{background:var(--bg)}
 </style>
 <div class="seg" id="tab" role="group" aria-label="View"><button type="button" data-v="h">Daily</button><button type="button" data-v="k">Commitments</button></div>
+<style>
+#fix{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+#fix b{display:block;font:500 22px/1.2 "Space Grotesk",Inter,sans-serif}#fix span span{font-size:14px;color:var(--soft)}#fix button{flex:none}
+#fe,#dup{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:16px}#fe input{background:var(--bg)}
+#dup p{margin:0 0 12px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 112px 44px;gap:8px;margin-bottom:8px}.f input:nth-child(2){text-align:right}.f button{padding:0;border:0;background:none;font-size:22px;color:var(--soft)}
+.tot{display:grid;gap:4px;border-top:2px solid var(--ink);padding-top:10px}.tot p{display:flex;justify-content:space-between;gap:12px;margin:0}.tot b{white-space:nowrap}
+</style>
+<div id="fix"><span><span>Deducted every month</span><b id="fixsum"></b><span id="fixn"></span></span><button id="fixbtn" type="button"></button></div>
+<form id="fe" hidden novalidate>
+  <h2>Fixed every month</h2>
+  <p class="note" id="fenote"></p>
+  <label>Usual net salary (RM)<input id="feg" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+  <div><p class="note" style="margin-bottom:6px">Name and amount (RM) to deduct</p><div id="ferows"></div><button id="feadd" type="button">Add another</button></div>
+  <div class="tot"><p><span>Total deducted</span><b id="fet"></b></p><p><span>Left from salary</span><b id="fel"></b></p></div>
+  <div><p class="note" style="margin-bottom:6px">Start from</p><div class="seg" id="fes" role="group" aria-label="Start from"><button type="button" data-v="0"></button><button type="button" data-v="1"></button></div></div>
+  <div class="act"><button class="main">Save fixed amounts</button><button type="button" id="fex">Cancel</button></div>
+</form>
+<div id="dup" hidden><p id="dupt"></p><div class="chips"><button id="dupy" class="main" type="button">Same payment</button><button id="dupn" type="button">Different</button></div></div>
 <p id="status" role="status">Loading records…</p>
 <div class="cols" id="pk" hidden>
 <div class="col">
@@ -103,6 +122,7 @@ select{font:inherit;font-size:16px;color:var(--ink);width:100%;min-height:46px;b
       <div class="two"><label>Amount (RM)<input id="ks" inputmode="decimal" autocomplete="off" placeholder="0.00"></label><label>Paid through<input id="kr" maxlength="40" list="krl" autocomplete="off" placeholder="e.g. Tabung MAE"></label></div><datalist id="krl"></datalist>
       <label>Group<select id="kg"></select></label>
       <label>Daily spending that uses this allowance<select id="kc"></select></label>
+      <div id="kwbox"><p class="note" style="margin-bottom:6px">Apply to</p><div class="seg" id="kw" role="group" aria-label="Apply to"><button type="button" data-v="all">Every month</button><button type="button" data-v="one">This month only</button></div></div>
       <div class="act"><button class="main">Save</button><button type="button" id="kpadam">Delete</button><button type="button" id="kbatal">Cancel</button></div>
     </form>
     <div id="klist"></div>
@@ -196,7 +216,7 @@ window.claude={use:async n=>n==='user'?{id:async()=>'saya'}:n==='downloads'?{sav
 window.sandaran={
   eksport:()=>Object.fromEntries(keys().map(k=>[k,read(k)])),
   import(o){let n=0,b=0;const old={};
-    const good=Object.entries(o||{}).filter(([k,v])=>v&&typeof v==='object'&&(/^data\/users\/saya\/\d{4}-\d\d\/tx\/[\w-]+$/.test(k)||/^data\/users\/saya\/(bajet|komitmen-\d{4}-\d\d)$/.test(k)));
+    const good=Object.entries(o||{}).filter(([k,v])=>v&&typeof v==='object'&&(/^data\/users\/saya\/\d{4}-\d\d\/tx\/[\w-]+$/.test(k)||/^data\/users\/saya\/(bajet|tetap|komitmen-\d{4}-\d\d)$/.test(k)));
     try{for(const [k,v] of good){old[k]=localStorage.getItem(P+k);localStorage.setItem(P+k,JSON.stringify(v));if(k.includes('/tx/'))n++;if(k.includes('/komitmen-'))b++}}
     catch(e){for(const k in old)old[k]===null?localStorage.removeItem(P+k):localStorage.setItem(P+k,old[k]);throw e}
     tell();return good.length?{n,b}:null}};
@@ -275,13 +295,69 @@ function drawList(){
 
 // komitmen bulanan
 const GRP={tetap:'Fixed commitments',hidup:'Variable living expenses',kereta:'Transport maintenance',simpan:'Saving and future',gaya:'Lifestyle / discretionary'};
-let kom=null,kstop=null,kedit=null,view='h';
+let kom=null,kdoc=null,mst=null,rep='all',fstart=0,frows=[],fbase=null,kstop=null,kedit=null,view='h';
 const kref=m=>db.doc(`data/users/${uid}/komitmen-${m}`);
 const clean=v=>v&&{gaji:Number(v.gaji)||0,items:(Array.isArray(v.items)?v.items:[]).filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id),g:GRP[x.g]?x.g:'tetap',n:String(x.n||''),s:Number(x.s)||0,r:String(x.r||''),c:OUT[x.c]?x.c:'',ok:x.ok===true}))};
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const alloc=()=>{const a={};kom?.items.forEach(x=>{if(x.c)a[x.c]=(a[x.c]||0)+x.s});return a};
 const mname=m=>BLN[+m.slice(5)-1]+' '+m.slice(0,4);
-const months=()=>Object.entries(sandaran.eksport()).map(([k,v])=>[k.match(/komitmen-(\d{4}-\d\d)$/)?.[1],v]).filter(x=>x[0]&&x[1]).map(([m,v])=>[m,clean(v)]).sort((a,b)=>a[0].localeCompare(b[0]));
+const nowM=()=>day().slice(0,7),step=(m,n)=>{const [y,k]=m.split('-').map(Number);return iso(new Date(y,k-1+n,1)).slice(0,7)};
+const docs=()=>Object.entries(sandaran.eksport()).map(([k,v])=>[k.match(/komitmen-(\d{4}-\d\d)$/)?.[1],v]).filter(x=>x[0]&&x[1]).map(([m,v])=>[m,clean(v)]);
+// bulan tanpa senarai sendiri ikut senarai tetap
+const virt=()=>({gaji:mst.gaji,items:mst.items.map(x=>({...x,ok:false}))});
+const calc=()=>{kom=kdoc||(mst&&month>=mst.from?virt():null)};
+const months=()=>{const a=new Map(docs());if(mst)for(let m=mst.from,i=0;m<=nowM()&&i<240;m=step(m,1),i++)if(!a.has(m))a.set(m,virt());return[...a].sort((x,y)=>x[0].localeCompare(y[0]))};
+const isFix=id=>!!mst?.items.some(x=>x.id===id);
+const DP=()=>`data/users/${uid}/`;
+const photo=()=>Object.fromEntries(Object.entries(sandaran.eksport()).filter(([k])=>/\/(tetap|komitmen-[\d-]+)$/.test(k)));
+const back=(p,msg)=>({fn:async()=>{for(const k in photo())if(!p[k])await db.doc(k).delete();for(const k in p)await db.doc(k).set(p[k]);toast(msg)}});
+async function saveFixed(items,gaji,start,oldGaji){
+  const o=mst,was=new Map((o?.items||[]).map(x=>[x.id,x])),neu=new Map(items.map(x=>[x.id,x])),before=photo();
+  try{
+    if(o)for(let m=o.from,i=0,h=new Set(docs().map(x=>x[0]));m<start&&i<240;m=step(m,1),i++)if(!h.has(m))await kref(m).set(virt());
+    for(const [m,v] of docs()){if(m<start)continue;
+      const it=[];
+      for(const x of v.items){const n=neu.get(x.id),w=was.get(x.id);
+        if(n){const y={...x};for(const k of['n','s','r','g','c'])if(!w||w[k]!==n[k])y[k]=n[k];it.push(y)}
+        else if(!w||x.ok)it.push(x)}
+      for(const n of items)if(!was.has(n.id)&&!it.some(x=>x.id===n.id))it.push({...n,ok:false});
+      await kref(m).set({gaji:!v.gaji||v.gaji===oldGaji?gaji:v.gaji,items:it});
+    }
+    await db.doc(DP()+'tetap').set({gaji,from:o&&o.from<start?o.from:start,items:items.map(({ok,...x})=>x)});
+    return before;
+  }catch(e){for(const k in before)await db.doc(k).set(before[k]).catch(()=>{});toast(why(e));return null}
+}
+function fdraw(){
+  $('ferows').innerHTML=frows.map((x,i)=>`<div class="f"><input id="fn-${i}" data-i="${i}" data-k="n" maxlength="60" autocomplete="off" aria-label="Name ${i+1}" placeholder="${['e.g. House rent','e.g. Car loan','e.g. Internet'][i%3]}" value="${esc(x.n)}"><input id="fa-${i}" data-i="${i}" data-k="a" inputmode="decimal" autocomplete="off" aria-label="Amount ${i+1}" placeholder="0.00" value="${esc(x.a)}"><button type="button" data-x="${i}" aria-label="Remove ${esc(x.n||'row '+(i+1))}">×</button></div>`).join('');fsum();
+}
+function fsum(){const t=frows.reduce((n,x)=>n+(parse(x.a)||0),0),g=parse($('feg').value)||0;$('fet').textContent=rm(t);$('fel').textContent=g?rm(g-t):'Enter salary';
+  [...$('fes').children].forEach((b,i)=>{b.textContent=mname(step(nowM(),i));b.setAttribute('aria-pressed',i===fstart)})}
+function fopen(){
+  const all=months().filter(x=>x[1].items.length),src=mst||all.filter(x=>x[0]<=nowM()).pop()?.[1]||all.pop()?.[1];
+  fbase=src?.gaji||0;fstart=0;frows=(src?.items||[]).map(x=>({...x,a:(x.s/100).toFixed(2)}));if(!frows.length)frows=[1,2,3].map(()=>({n:'',a:''}));
+  const g=fbase||(month===nowM()?sum(tx.filter(t=>t.j==='in'&&t.k==='gaji')):0);$('feg').value=g?(g/100).toFixed(2):'';
+  $('fenote').textContent=mst||!src?'Set it once. These amounts are deducted automatically every month.':'Filled from your latest list. Remove anything that is not monthly; it stays in its own month only.';
+  $('fe').hidden=false;fdraw();$('fe').scrollIntoView({block:'start'});
+}
+$('fixbtn').onclick=()=>{if(!db||!uid){toast('Records are not ready yet.');return}fopen()};
+$('fex').onclick=()=>{$('fe').hidden=true};
+$('feadd').onclick=()=>{frows.push({n:'',a:''});fdraw();$('fn-'+(frows.length-1)).focus()};
+$('fe').oninput=e=>{const d=e.target.dataset;if(d.i)frows[d.i][d.k]=e.target.value;fsum()};
+$('ferows').onclick=e=>{const i=e.target.dataset.x;if(i){frows.splice(i,1);fdraw()}};
+$('fes').onclick=e=>{const v=e.target.dataset.v;if(v){fstart=+v;fsum()}};
+$('fe').onsubmit=async e=>{e.preventDefault();
+  const gv=$('feg').value.trim(),g=gv?parse(gv):0;if(isNaN(g)){toast('Check the salary amount.');$('feg').focus();return}
+  const items=[];for(let i=0;i<frows.length;i++){const x=frows[i],n=x.n.trim(),a=x.a.trim();if(!n&&!a)continue;
+    const v=a?parse(a):0;if(!n){toast('Enter a name.');$('fn-'+i).focus();return}if(isNaN(v)){toast('Check the amount for '+n+'.');$('fa-'+i).focus();return}
+    items.push({id:x.id||nid(),g:x.g||'tetap',n,s:v,r:x.r||'',c:x.c||''})}
+  if(!items.length&&!mst){toast('Add at least one amount.');return}
+  const st=step(nowM(),fstart),p=await saveFixed(items,g,st,mst?mst.gaji:fbase);
+  if(p){$('fe').hidden=true;gone=back(p,'Change undone.');toast(`Saved. Deducted from ${mname(st)}.`,true);scrollTo(0,0)}};
+// bayaran tetap yang turut direkod dalam Daily
+const isPay=t=>!!t.p&&!!kom?.items.some(x=>x.id===t.p);
+const findDup=()=>{const taken=new Set(tx.map(t=>t.p));for(const t of tx)if(t.j==='out'&&!t.p&&t.s>=5000&&t.k!=='makan'&&t.k!=='dapur'){const x=kom?.items.find(x=>!x.c&&x.s===t.s&&!taken.has(x.id));if(x)return{t,x}}};
+async function answer(same){const d=findDup();if(!d)return;const {id,...v}=d.t;try{await col(month).doc(id).set({...v,p:same?d.x.id:'-'});if(same)await saveK({...kom,items:kom.items.map(x=>x.id===d.x.id?{...x,ok:true}:x)});toast(same?'Counted once and marked as paid.':'Kept as separate spending.')}catch(e){toast(why(e))}}
+$('dupy').onclick=()=>answer(true);$('dupn').onclick=()=>answer(false);
 async function saveK(v,m=month){try{await kref(m).set(v);return true}catch(x){toast(why(x));return false}}
 function drawK(so,si){
   for(const b of $('tab').children)b.setAttribute('aria-pressed',b.dataset.v===view);
@@ -290,21 +366,23 @@ function drawK(so,si){
   const set=(l,v)=>l.forEach((x,i)=>{$(['l1','l2','l3','kinilbl'][i]).textContent=x;$(['baki','masuk','keluar','kini'][i]).textContent=rm(v[i])});
   $('l1').textContent='Balance this month';$('l2').textContent='Money in';$('l3').textContent='Money out';
   if(view==='k')set(['Balance after commitments','Net salary','Paid','Not paid yet'],[gaji-tot,gaji,paid,tot-paid]);
-  else if(kom&&it.length&&gaji){
+  else if(kom&&it.length){
     // belanja dalam peruntukan sudah dikira sebagai komitmen; hanya lebihannya ditolak
-    const per={};tx.forEach(t=>{if(t.j==='out')per[t.k]=(per[t.k]||0)+t.s});
+    const per={};tx.forEach(t=>{if(t.j==='out'&&!isPay(t))per[t.k]=(per[t.k]||0)+t.s});
     const extra=Object.entries(per).reduce((n,[k,v])=>n+Math.max(0,v-(a[k]||0)),0);
     const inn=gaji+si-gajiTx;$('l1').textContent='Left to spend';$('l2').textContent='Money in';$('l3').textContent='Commitments';
     $('baki').textContent=rm(inn-tot-extra);$('masuk').textContent=rm(inn);$('keluar').textContent=rm(tot);
   }
   $('kosong').hidden=!!kom;$('ada').hidden=!kom;
+  const mt=mst?sum(mst.items):0;$('fixsum').textContent=mst?rm(mt):'Not set yet';$('fixn').textContent=mst?`${mst.items.length} fixed ${mst.items.length===1?'amount':'amounts'}${mst.from>month?', starts '+mname(mst.from):''}`:'Rent, car, bills, savings';$('fixbtn').textContent=mst?'Edit':'Set amounts';$('fixbtn').className=mst?'':'main';
+  const dp=findDup();$('dup').hidden=!dp;if(dp)$('dupt').textContent=`${dp.x.n} (${rm(dp.x.s)}) is deducted as a commitment, and Daily has a ${rm(dp.t.s)} record${dp.t.n?` "${dp.t.n}"`:''} under ${name(dp.t)}. Is it the same payment?`;
   const all=months(),prev=all.filter(x=>x[0]<month&&x[1].items.length).pop();
   $('salin').hidden=!prev;if(prev){$('salin').textContent='Copy from '+mname(prev[0]);$('salin').dataset.m=prev[0]}
   if(kom&&document.activeElement!==$('gaji'))$('gaji').value=kom.gaji?(kom.gaji/100).toFixed(2):'';
   $('knota').textContent=it.length?`${it.filter(x=>x.ok).length} of ${it.length} paid. Tap a name to edit.`:'Tap Add to enter your first payment.';
   const pc=v=>gaji?Math.round(v/gaji*1000)/10+'%':'';
   $('klist').innerHTML=Object.entries(GRP).map(([g,n])=>{const l=it.filter(x=>x.g===g);if(!l.length)return'';const t=sum(l);
-    return`<h3><span>${n}</span><span>${rm(t)}</span></h3>${gaji?`<p class="note">${pc(t)} of salary</p>`:''}`+l.map(x=>`<div class="c"><button type="button" class="t" role="checkbox" aria-checked="${x.ok}" data-t="${esc(x.id)}" aria-label="${esc(x.n)} paid"><i></i></button><button type="button" class="e" data-e="${esc(x.id)}"><span>${esc(x.n)}${x.r||x.c?`<small>${esc([x.r,x.c&&'for '+OUT[x.c]].filter(Boolean).join(', '))}</small>`:''}</span><b>${rm(x.s)}</b></button></div>`).join('')}).join('');
+    return`<h3><span>${n}</span><span>${rm(t)}</span></h3>${gaji?`<p class="note">${pc(t)} of salary</p>`:''}`+l.map(x=>`<div class="c"><button type="button" class="t" role="checkbox" aria-checked="${x.ok}" data-t="${esc(x.id)}" aria-label="${esc(x.n)} paid"><i></i></button><button type="button" class="e" data-e="${esc(x.id)}"><span>${esc(x.n)}${x.r||x.c||(mst&&!isFix(x.id))?`<small>${esc([x.r,x.c&&'for '+OUT[x.c],mst&&!isFix(x.id)&&'this month only'].filter(Boolean).join(', '))}</small>`:''}</span><b>${rm(x.s)}</b></button></div>`).join('')}).join('');
   const src={};it.forEach(x=>{const k=x.r||'Not specified';(src[k]??={t:0,p:0}).t+=x.s;if(x.ok)src[k].p+=x.s});
   $('sbox').hidden=!it.length;
   $('slist').innerHTML=Object.entries(src).sort((a,b)=>b[1].t-a[1].t).map(([k,v])=>`<div class="k"><p><span>${esc(k)}</span><b>${rm(v.t)}</b></p><div class="bar"><i style="width:${v.t?v.p/v.t*100:0}%"></i></div><small>${v.p>=v.t?'Done':`${rm(v.t-v.p)} still to pay`}</small></div>`).join('');
@@ -318,28 +396,39 @@ $('mula').onclick=()=>saveK({gaji:0,items:[]});
 $('gaji').onchange=async()=>{const v=$('gaji').value.trim(),s=v?parse(v):0;if(isNaN(s)){toast('Check the salary amount.');return}if(kom)await saveK({...kom,gaji:s})};
 $('kg').innerHTML=Object.entries(GRP).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
 $('kc').innerHTML='<option value="">None, paid directly</option>'+Object.entries(OUT).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
-function kform(x){kedit=x?.id||null;$('kft').textContent=x?'Edit commitment':'New commitment';$('kn').value=x?.n||'';$('ks').value=x?(x.s/100).toFixed(2):'';$('kr').value=x?.r||'';$('kg').value=x?.g||'tetap';$('kc').value=x?.c||'';$('kpadam').hidden=!x;$('kf').hidden=false;$('kf').scrollIntoView({block:'center'});$('kn').focus({preventScroll:true})}
+const drawW=()=>{for(const b of $('kw').children)b.setAttribute('aria-pressed',b.dataset.v===rep)};
+$('kw').onclick=e=>{const v=e.target.dataset.v;if(v){rep=v;drawW()}};
+function kform(x){$('kwbox').hidden=month<nowM();rep=month<nowM()||(x&&!isFix(x.id))?'one':'all';$('kw').children[0].textContent='From '+mname(month)+' on';drawW();kedit=x?.id||null;$('kft').textContent=x?'Edit commitment':'New commitment';$('kn').value=x?.n||'';$('ks').value=x?(x.s/100).toFixed(2):'';$('kr').value=x?.r||'';$('kg').value=x?.g||'tetap';$('kc').value=x?.c||'';$('kpadam').hidden=!x;$('kf').hidden=false;$('kf').scrollIntoView({block:'center'});$('kn').focus({preventScroll:true})}
 $('tambah').onclick=()=>kform();$('kbatal').onclick=()=>{$('kf').hidden=true};
 $('kf').onsubmit=async e=>{e.preventDefault();if(!kom)return;const n=$('kn').value.trim(),s=$('ks').value.trim()?parse($('ks').value):0;
   if(!n){toast('Enter a name.');$('kn').focus();return}if(isNaN(s)){toast('Check the amount.');$('ks').focus();return}
-  const o={n,s,r:$('kr').value.trim(),g:$('kg').value,c:$('kc').value},items=kedit?kom.items.map(x=>x.id===kedit?{...x,...o}:x):[...kom.items,{id:nid(),ok:false,...o}];
-  if(await saveK({...kom,items})){$('kf').hidden=true;toast('Commitment saved.')}};
-$('kpadam').onclick=async()=>{const i=kom.items.findIndex(x=>x.id===kedit),x=kom.items[i],m=month;if(!x)return;
-  if(await saveK({...kom,items:kom.items.filter(y=>y!==x)})){$('kf').hidden=true;gone={fn:async()=>{const v=clean(sandaran.eksport()[`data/users/${uid}/komitmen-${m}`]);if(v){v.items.splice(i,0,x);if(await saveK(v,m))toast('Commitment restored.')}}};toast('Commitment deleted.',true)}};
+  const o={n,s,r:$('kr').value.trim(),g:$('kg').value,c:$('kc').value},id=kedit||nid();
+  if(rep==='all'){
+    const base=mst?.items||[],items=isFix(id)?base.map(x=>x.id===id?{...x,...o}:x):[...base,{id,...o}],p=photo();
+    // simpan nilai dalam bulan ini dahulu supaya kemas kini tidak menggandakannya
+    if(kom.items.some(x=>x.id===id)){if(!await saveK({...kom,items:kom.items.map(x=>x.id===id?{...x,...o}:x)}))return}
+    if(await saveFixed(items,mst?mst.gaji:kom.gaji,month,mst?mst.gaji:kom.gaji)){$('kf').hidden=true;gone=back(p,'Change undone.');toast('Saved for every month.',true)}
+    return}
+  const items=kedit?kom.items.map(x=>x.id===id?{...x,...o}:x):[...kom.items,{id,ok:false,...o}];
+  if(await saveK({...kom,items})){$('kf').hidden=true;toast('Saved for '+mname(month)+' only.')}};
+$('kpadam').onclick=async()=>{const x=kom.items.find(x=>x.id===kedit);if(!x)return;const p=photo(),fixd=rep==='all'&&isFix(x.id);
+  if(!await saveK({...kom,items:kom.items.filter(y=>y.id!==x.id)}))return;
+  if(fixd&&!await saveFixed(mst.items.filter(y=>y.id!==x.id),mst.gaji,month,mst.gaji))return;
+  $('kf').hidden=true;gone=back(p,'Commitment restored.');toast(fixd?'Deleted from every month.':'Commitment deleted.',true)};
 $('klist').onclick=async e=>{const t=e.target.closest('[data-t]'),d=e.target.closest('[data-e]');
   if(t){const id=t.dataset.t;await saveK({...kom,items:kom.items.map(x=>x.id===id?{...x,ok:!x.ok}:x)});$('klist').querySelector(`[data-t="${CSS.escape(id)}"]`)?.focus({preventScroll:true})}
   if(d){const x=kom.items.find(x=>x.id===d.dataset.e);if(x)kform(x)}};
 try{if(localStorage.getItem('duitharian-tab')==='k')view='k'}catch{}
 
 function openMonth(m){
-  kstop?.();kom=null;$('kf').hidden=true;$('gaji').blur();
+  kstop?.();kdoc=null;$('kf').hidden=true;$('gaji').blur();
   if(!db||!uid){month=m;draw();return}
-  stop?.();clearTimeout(timer);month=m;tx=[];loaded=false;status('Loading records…');draw();
+  stop?.();clearTimeout(timer);month=m;calc();tx=[];loaded=false;status('Loading records…');draw();
   timer=setTimeout(()=>status('Records could not be reached yet. Reopen this page.'),10000);
-  kstop=kref(m).onSnapshot(s=>{kom=clean(s.data())||null;draw()},()=>{});
+  kstop=kref(m).onSnapshot(s=>{kdoc=clean(s.data())||null;calc();draw()},()=>{});
   stop=col(m).onSnapshot(s=>{
     if(!s.metadata.fromCache){clearTimeout(timer);status('')}
-    tx=s.docs.map(d=>{const v=d.data();return{id:d.id,j:v.j==='in'?'in':'out',s:Number(v.s)||0,k:String(v.k||''),n:String(v.n||''),d:/^\d{4}-\d\d-\d\d$/.test(v.d)?v.d:m+'-01',c:Number(v.c)||0}});
+    tx=s.docs.map(d=>{const v=d.data();return{id:d.id,j:v.j==='in'?'in':'out',s:Number(v.s)||0,k:String(v.k||''),n:String(v.n||''),d:/^\d{4}-\d\d-\d\d$/.test(v.d)?v.d:m+'-01',c:Number(v.c)||0,p:typeof v.p==='string'?v.p:''}});
     if(!s.metadata.fromCache||tx.length)loaded=true;draw();
   },()=>{clearTimeout(timer);status('Lost access to your records. Close and reopen this page.')});
 }
@@ -362,7 +451,7 @@ $('borang').onsubmit=async e=>{
   const old=edit,to=d.slice(0,7),b=$('simpan');b.disabled=true;b.textContent='Saving…';
   try{
     const ref=old?col(to).doc(old.id):col(to).doc();
-    await ref.set({j:f.j,k:f.k,s,n:$('nota').value.trim(),d,c:old?old.c:Date.now()});
+    await ref.set({j:f.j,k:f.k,s,n:$('nota').value.trim(),d,c:old?old.c:Date.now(),p:old?.p&&old.s===s?old.p:''});
     if(old&&old.m!==to)await col(old.m).doc(old.id).delete();
     reset();keep();toast(old?'Record updated.':'Saved: '+rm(s));
     if(to!==month)openMonth(to);
@@ -373,7 +462,7 @@ $('borang').onsubmit=async e=>{
 $('senarai').onclick=async e=>{
   const eb=e.target.closest('[data-e]'),db_=e.target.closest('[data-d]');
   if(eb){const t=tx.find(t=>t.id===eb.dataset.e);if(!t)return;
-    edit={id:t.id,m:month,c:t.c};f={j:t.j,k:t.k,h:'x'};$('jumlah').value=(t.s/100).toFixed(2);$('nota').value=t.n;$('tarikh').value=t.d;err('');drawForm();keep();
+    edit={id:t.id,m:month,c:t.c,p:t.p,s:t.s};f={j:t.j,k:t.k,h:'x'};$('jumlah').value=(t.s/100).toFixed(2);$('nota').value=t.n;$('tarikh').value=t.d;err('');drawForm();keep();
     $('borang').scrollIntoView({block:'start'});$('jumlah').focus({preventScroll:true})}
   if(db_){const t=tx.find(t=>t.id===db_.dataset.d);if(!t)return;const m=month;
     try{await col(m).doc(t.id).delete();if(edit?.id===t.id)reset();gone={m,t};toast('Record deleted.',true)}catch(x){toast('Could not delete. Try again.')}}
@@ -421,6 +510,7 @@ async function start(d){
   const [D,U]=await Promise.all([claude.use('db'),claude.use('user')]).catch(()=>[]);
   uid=U?await U.id():null;db=D||null;clearTimeout(timer);
   if(!db||!uid){status('This browser is blocking storage. Leave incognito mode or allow site data.');return}
+  db.doc(DP()+'tetap').onSnapshot(s=>{const v=s.data(),c=clean(v);mst=c&&/^\d{4}-\d\d$/.test(v.from)?{...c,from:v.from}:null;calc();draw()},()=>{});
   openMonth(month);
   db.doc(`data/users/${uid}/bajet`).onSnapshot(s=>{
     const had=s.data()?.had||{};bajet={};for(const k in OUT)if(Number(had[k])>0)bajet[k]=Number(had[k]);
