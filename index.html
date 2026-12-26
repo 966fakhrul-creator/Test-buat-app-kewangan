@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Duit Harian</title>
-<meta name="claude:search" content="Aplikasi rekod kewangan harian dalam Ringgit. Daily expense and income tracker, budget tracker, money diary in Malay. Pengguna merekod duit masuk dan keluar, menetapkan bajet setiap kategori, menanda komitmen bulanan yang sudah dibayar daripada gaji, melihat baki bulan, carta belanja harian dan senarai transaksi. Latar biru ais dengan dakwat gelap dan aksen merah jambu.">
+<meta name="claude:search" content="Daily expense and income tracker in Malaysian Ringgit, also a budget tracker and money diary. Record money in and out, set a budget per category, tick off monthly commitments paid from salary, and see the balance, a daily spending chart and a transaction list. Ice blue background with dark ink and a pink accent.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500&display=swap">
 <style>
@@ -42,12 +42,12 @@ header{background:#06222e;color:#e6f5fa;padding:18px 0 22px}
 </style>
 <header><div class="wrap">
   <div class="top"><h1>Duit Harian</h1>
-    <nav class="nav" aria-label="Pilih bulan"><button id="prev" aria-label="Bulan sebelum">‹</button><b id="bulan" aria-live="polite"></b><button id="next" aria-label="Bulan selepas">›</button></nav></div>
+    <nav class="nav" aria-label="Choose month"><button id="prev" aria-label="Previous month">‹</button><b id="bulan" aria-live="polite"></b><button id="next" aria-label="Next month">›</button></nav></div>
   <div class="sum">
-    <div><span id="l1">Baki bulan ini</span><p class="num" id="baki">RM –</p></div>
-    <div><span id="l2">Masuk</span><p class="num" id="masuk">RM –</p></div>
-    <div><span id="l3">Keluar</span><p class="num" id="keluar">RM –</p></div>
-    <div><span id="kinilbl">Belanja hari ini</span><p class="num" id="kini">RM –</p></div>
+    <div><span id="l1">Balance this month</span><p class="num" id="baki">RM –</p></div>
+    <div><span id="l2">Money in</span><p class="num" id="masuk">RM –</p></div>
+    <div><span id="l3">Money out</span><p class="num" id="keluar">RM –</p></div>
+    <div><span id="kinilbl">Spent today</span><p class="num" id="kini">RM –</p></div>
   </div>
 </div></header>
 
@@ -84,45 +84,45 @@ select{font:inherit;font-size:16px;color:var(--ink);width:100%;min-height:46px;b
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #kf{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:16px;margin-top:16px}#kf input,#kf select{background:var(--bg)}
 </style>
-<div class="seg" id="tab" role="group" aria-label="Paparan"><button type="button" data-v="h">Harian</button><button type="button" data-v="k">Komitmen</button></div>
-<p id="status" role="status">Memuatkan rekod…</p>
+<div class="seg" id="tab" role="group" aria-label="View"><button type="button" data-v="h">Daily</button><button type="button" data-v="k">Commitments</button></div>
+<p id="status" role="status">Loading records…</p>
 <div class="cols" id="pk" hidden>
 <div class="col">
-  <section id="kosong"><h2>Komitmen bulan ini</h2><p class="note" style="margin:8px 0 14px">Senaraikan bayaran tetap, peruntukan dan simpanan daripada gaji, kemudian tanda bila sudah dibayar.</p><div class="chips"><button class="main" id="salin" type="button"></button><button id="mula" type="button">Mula senarai kosong</button></div></section>
+  <section id="kosong"><h2>This month's commitments</h2><p class="note" style="margin:8px 0 14px">List the fixed payments, allowances and savings that come out of your salary, then tick each one when it is paid.</p><div class="chips"><button class="main" id="salin" type="button"></button><button id="mula" type="button">Start an empty list</button></div></section>
   <section id="ada" hidden>
-    <label>Gaji bersih bulan ini (RM)<input id="gaji" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
-    <div class="hd" style="margin-top:24px"><h2>Senarai komitmen</h2><button id="tambah" type="button">Tambah</button></div>
+    <label>Net salary this month (RM)<input id="gaji" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+    <div class="hd" style="margin-top:24px"><h2>Commitment list</h2><button id="tambah" type="button">Add</button></div>
     <p class="note" id="knota"></p>
     <form id="kf" hidden novalidate>
       <h2 id="kft"></h2>
-      <label>Nama<input id="kn" maxlength="60" autocomplete="off" placeholder="cth. Sewa rumah"></label>
-      <div class="two"><label>Jumlah (RM)<input id="ks" inputmode="decimal" autocomplete="off" placeholder="0.00"></label><label>Bayar melalui<input id="kr" maxlength="40" list="krl" autocomplete="off" placeholder="cth. Tabung MAE"></label></div><datalist id="krl"></datalist>
-      <label>Kumpulan<select id="kg"></select></label>
-      <label>Belanja harian yang guna peruntukan ini<select id="kc"></select></label>
-      <div class="act"><button class="main">Simpan</button><button type="button" id="kpadam">Padam</button><button type="button" id="kbatal">Batal</button></div>
+      <label>Name<input id="kn" maxlength="60" autocomplete="off" placeholder="e.g. House rent"></label>
+      <div class="two"><label>Amount (RM)<input id="ks" inputmode="decimal" autocomplete="off" placeholder="0.00"></label><label>Paid through<input id="kr" maxlength="40" list="krl" autocomplete="off" placeholder="e.g. Tabung MAE"></label></div><datalist id="krl"></datalist>
+      <label>Group<select id="kg"></select></label>
+      <label>Daily spending that uses this allowance<select id="kc"></select></label>
+      <div class="act"><button class="main">Save</button><button type="button" id="kpadam">Delete</button><button type="button" id="kbatal">Cancel</button></div>
     </form>
     <div id="klist"></div>
   </section>
 </div>
 <div class="col">
-  <section id="sbox" hidden><h2>Asingkan ikut sumber</h2><p class="note">Jumlah yang perlu ada di setiap tempat bulan ini.</p><div id="slist"></div></section>
-  <section id="bbox" hidden><h2>Banding bulan</h2><p class="note">Bahagian gaji yang pergi kepada komitmen.</p><div id="blist"></div></section>
+  <section id="sbox" hidden><h2>Set aside by source</h2><p class="note">How much each place needs this month.</p><div id="slist"></div></section>
+  <section id="bbox" hidden><h2>Compare months</h2><p class="note">Share of salary that goes to commitments.</p><div id="blist"></div></section>
 </div>
 </div>
 <div class="cols" id="ph">
 <div class="col">
   <form id="borang" novalidate>
-    <h2 id="tajuk">Rekod baru</h2>
-    <div class="seg" id="jenis" role="group" aria-label="Jenis"><button type="button" data-v="out">Duit keluar</button><button type="button" data-v="in">Duit masuk</button></div>
-    <div class="amt"><span aria-hidden="true">RM</span><input id="jumlah" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Jumlah dalam Ringgit"></div>
-    <div class="chips" id="kat" role="group" aria-label="Kategori"></div>
-    <label>Nota (pilihan)<input id="nota" maxlength="120" autocomplete="off" placeholder="cth. nasi campur"></label>
-    <div class="seg three" id="hari" role="group" aria-label="Tarikh"><button type="button" data-v="0">Hari ini</button><button type="button" data-v="1">Semalam</button><button type="button" data-v="x">Tarikh lain</button></div>
-    <label id="tarikhbox" hidden>Tarikh<input id="tarikh" type="date"></label>
+    <h2 id="tajuk">New record</h2>
+    <div class="seg" id="jenis" role="group" aria-label="Type"><button type="button" data-v="out">Money out</button><button type="button" data-v="in">Money in</button></div>
+    <div class="amt"><span aria-hidden="true">RM</span><input id="jumlah" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Amount in Ringgit"></div>
+    <div class="chips" id="kat" role="group" aria-label="Category"></div>
+    <label>Note (optional)<input id="nota" maxlength="120" autocomplete="off" placeholder="e.g. nasi campur"></label>
+    <div class="seg three" id="hari" role="group" aria-label="Date"><button type="button" data-v="0">Today</button><button type="button" data-v="1">Yesterday</button><button type="button" data-v="x">Other date</button></div>
+    <label id="tarikhbox" hidden>Date<input id="tarikh" type="date"></label>
     <p id="err" role="alert" hidden></p>
-    <div class="act"><button class="main" id="simpan">Simpan</button><button type="button" id="batal" hidden>Batal</button></div>
+    <div class="act"><button class="main" id="simpan">Save</button><button type="button" id="batal" hidden>Cancel</button></div>
   </form>
-  <section id="ulangbox" hidden><p class="note" style="margin-bottom:8px">Selalu direkod, tekan untuk isi</p><div class="chips" id="ulang"></div></section>
+  <section id="ulangbox" hidden><p class="note" style="margin-bottom:8px">Often recorded, tap to fill in</p><div class="chips" id="ulang"></div></section>
 </div>
 
 <style>
@@ -139,11 +139,11 @@ select{font:inherit;font-size:16px;color:var(--ink);width:100%;min-height:46px;b
 .b input{text-align:right}
 </style>
 <div class="col">
-  <section><h2>Belanja harian</h2><p class="note" id="cartanota"></p><div id="carta" role="img"></div><div class="ax" id="paksi"></div></section>
+  <section><h2>Daily spending</h2><p class="note" id="cartanota"></p><div id="carta" role="img"></div><div class="ax" id="paksi"></div></section>
   <section>
-    <div class="hd"><h2>Kategori dan bajet</h2><button id="ubahbajet" type="button">Tetapkan bajet</button></div>
+    <div class="hd"><h2>Categories and budget</h2><button id="ubahbajet" type="button">Set budget</button></div>
     <p class="note" id="bajetnota"></p>
-    <form id="bajetform" hidden novalidate style="margin-top:14px;gap:0"><p class="note" style="margin-bottom:12px">Had sebulan (RM). Kosongkan jika tiada had.</p><div id="bajetrow"></div><div class="act" style="margin-top:8px"><button class="main">Simpan bajet</button><button type="button" id="bajetbatal">Batal</button></div></form>
+    <form id="bajetform" hidden novalidate style="margin-top:14px;gap:0"><p class="note" style="margin-bottom:12px">Monthly limit (RM). Leave empty for no limit.</p><div id="bajetrow"></div><div class="act" style="margin-top:8px"><button class="main">Save budget</button><button type="button" id="bajetbatal">Cancel</button></div></form>
     <div id="katlist"></div>
   </section>
 </div>
@@ -161,16 +161,16 @@ select{font:inherit;font-size:16px;color:var(--ink);width:100%;min-height:46px;b
 #toast button{background:none;color:#fff;border-color:#7fa5b3}
 </style>
 <section class="full">
-  <div class="hd"><h2>Transaksi</h2><button id="csv" type="button" hidden>Muat turun CSV</button></div>
-  <input id="cari" type="search" autocomplete="off" placeholder="Cari nota atau kategori" aria-label="Cari transaksi" style="margin-top:12px">
+  <div class="hd"><h2>Transactions</h2><button id="csv" type="button" hidden>Download CSV</button></div>
+  <input id="cari" type="search" autocomplete="off" placeholder="Search note or category" aria-label="Search transactions" style="margin-top:12px">
   <div id="senarai"></div>
-  <div style="margin-top:36px;display:grid;gap:12px"><h2>Sandaran</h2>
-  <p class="note">Rekod disimpan dalam pelayar ini sahaja. Ia hilang jika data pelayar dipadam atau telefon bertukar, jadi simpan sandaran sekali-sekala.</p>
-  <div class="chips"><button id="sandar" type="button">Simpan sandaran</button><button id="pulih" type="button">Pulihkan sandaran</button></div>
+  <div style="margin-top:36px;display:grid;gap:12px"><h2>Backup</h2>
+  <p class="note">Records are kept in this browser only. They are lost if browser data is cleared or you change phones, so save a backup now and then.</p>
+  <div class="chips"><button id="sandar" type="button">Save backup</button><button id="pulih" type="button">Restore backup</button></div>
   <input id="fail" type="file" accept=".json,application/json" hidden></div>
 </section>
 </div></main>
-<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo" type="button">Batal padam</button></div>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo" type="button">Undo</button></div>
 
 <script>
 // Simpanan dalam pelayar ini sahaja (localStorage), tanpa akaun atau pelayan
@@ -203,16 +203,16 @@ navigator.storage?.persist?.().catch(()=>{});
 <script>
 {
 const $=i=>document.getElementById(i);
-const OUT={makan:'Makan',dapur:'Barang dapur',minyak:'Minyak & tol',bil:'Bil & utiliti',rumah:'Rumah / sewa',beli:'Beli-belah',sihat:'Kesihatan',keluarga:'Keluarga',hiburan:'Hiburan',hutang:'Ansuran / hutang',simpan:'Simpanan',sedekah:'Zakat & sedekah',lain:'Lain-lain'};
-const IN={gaji:'Gaji',bisnes:'Bisnes',sampingan:'Kerja sampingan',lainmasuk:'Lain-lain'};
-const BLN=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'],HARI=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+const OUT={makan:'Food',dapur:'Groceries',minyak:'Petrol & toll',bil:'Bills & utilities',rumah:'Home / rent',beli:'Shopping',sihat:'Health',keluarga:'Family',hiburan:'Entertainment',hutang:'Loans / instalments',simpan:'Savings',sedekah:'Zakat & charity',lain:'Other'};
+const IN={gaji:'Salary',bisnes:'Business',sampingan:'Side job',lainmasuk:'Other'};
+const BLN=['January','February','March','April','May','June','July','August','September','October','November','December'],HARI=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rm=s=>(s<0?'−':'')+'RM '+(Math.abs(s)/100).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
 const p2=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
 const parse=v=>{v=String(v).replace(/rm|\s/gi,'');if(/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(v))v=v.replace(/,/g,'');v=v.replace(',','.');return/^(\d{1,8}(\.\d{0,2})?|\.\d{1,2})$/.test(v)?Math.round(parseFloat(v)*100):NaN};
-const name=t=>(t.j==='in'?IN:OUT)[t.k]||'Lain-lain';
+const name=t=>(t.j==='in'?IN:OUT)[t.k]||'Other';
 const sum=a=>a.reduce((n,t)=>n+t.s,0);
 
 let db=null,uid=null,dl=null,month=day().slice(0,7),tx=[],loaded=false,stop=null,timer=0;
@@ -221,7 +221,7 @@ let f={j:'out',k:'makan',h:'0'};
 
 const col=m=>db.collection(`data/users/${uid}/${m}/tx`);
 const status=m=>{$('status').hidden=!m;$('status').textContent=m||''};
-const why=e=>e?.code==='quota_exceeded'?'Ruang simpanan penuh. Padam rekod lama dahulu.':e?.code==='invalid_argument'?'Anda tiada akses untuk menyimpan di sini.':'Tidak dapat disimpan. Semak internet dan cuba lagi.';
+const why=e=>e?.code==='quota_exceeded'?'Storage is full. Delete some old records first.':e?.code==='invalid_argument'?'You do not have access to save here.':'Could not save. Please try again.';
 const err=m=>{$('err').hidden=!m;$('err').textContent=m||''};
 function toast(m,u){$('tmsg').textContent=m;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,u?8000:3500)}
 
@@ -231,7 +231,7 @@ function drawForm(){
   const K=f.j==='in'?IN:OUT;if(!K[f.k])f.k=Object.keys(K)[0];
   $('kat').innerHTML=Object.entries(K).map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===f.k}">${esc(n)}</button>`).join('');
   $('tarikhbox').hidden=f.h!=='x';
-  $('tajuk').textContent=edit?'Ubah rekod':'Rekod baru';$('simpan').textContent=edit?'Simpan perubahan':'Simpan';$('batal').hidden=!edit;
+  $('tajuk').textContent=edit?'Edit record':'New record';$('simpan').textContent=edit?'Save changes':'Save';$('batal').hidden=!edit;
 }
 function reset(){edit=null;f.h='0';$('jumlah').value=$('nota').value=$('tarikh').value='';err('');drawForm()}
 
@@ -241,20 +241,20 @@ function draw(){
   const out=tx.filter(t=>t.j==='out'),inn=tx.filter(t=>t.j==='in'),so=sum(out),si=sum(inn);
   const show=v=>loaded?rm(v):'RM –';
   $('baki').textContent=show(si-so);$('masuk').textContent=show(si);$('keluar').textContent=show(so);
-  $('kinilbl').textContent=cur?'Belanja hari ini':'Purata sehari';
+  $('kinilbl').textContent=cur?'Spent today':'Average per day';
   $('kini').textContent=show(cur?sum(out.filter(t=>t.d===now)):Math.round(so/days));
   // carta
   const per=Array.from({length:days},(_,i)=>sum(out.filter(t=>+t.d.slice(8)===i+1))),max=Math.max(...per);
   $('carta').innerHTML=per.map((v,i)=>`<i class="${cur&&i+1===+now.slice(8)?'now':''}" style="height:${max?Math.max(v?3:0,v/max*100):0}%"></i>`).join('');
-  const peak=max?`Paling tinggi ${rm(max)} pada ${per.indexOf(max)+1} ${BLN[m-1]}.`:loaded?'Belum ada belanja bulan ini.':'';
-  $('cartanota').textContent=peak;$('carta').setAttribute('aria-label','Carta belanja setiap hari. '+peak);
+  const peak=max?`Highest: ${rm(max)} on ${per.indexOf(max)+1} ${BLN[m-1]}.`:loaded?'No spending yet this month.':'';
+  $('cartanota').textContent=peak;$('carta').setAttribute('aria-label','Chart of spending per day. '+peak);
   $('paksi').innerHTML=`<span>1 ${BLN[m-1]}</span><span>${days} ${BLN[m-1]}</span>`;
   // kategori
   const rows=Object.keys(OUT).map(k=>({k,s:sum(out.filter(t=>t.k===k)),b:bajet[k]||alloc()[k]||0})).filter(r=>r.s||r.b).sort((a,b)=>b.s-a.s);
   $('katlist').innerHTML=rows.map(r=>{const pc=r.b?r.s/r.b*100:r.s/so*100,ov=r.b&&r.s>r.b;
-    return`<div class="k"><p><span>${esc(OUT[r.k])}</span><b>${rm(r.s)}</b></p><div class="bar ${ov?'over':''}"><i style="width:${Math.min(100,pc)}%"></i></div><small>${r.b?(ov?`Lebih ${rm(r.s-r.b)} daripada bajet ${rm(r.b)}`:`Tinggal ${rm(r.b-r.s)} daripada bajet ${rm(r.b)}`):`${Math.round(pc)}% daripada belanja, tiada bajet`}</small></div>`}).join('');
+    return`<div class="k"><p><span>${esc(OUT[r.k])}</span><b>${rm(r.s)}</b></p><div class="bar ${ov?'over':''}"><i style="width:${Math.min(100,pc)}%"></i></div><small>${r.b?(ov?`${rm(r.s-r.b)} over the ${rm(r.b)} budget`:`${rm(r.b-r.s)} left of ${rm(r.b)} budget`):`${Math.round(pc)}% of spending, no budget set`}</small></div>`}).join('');
   const tb=rows.reduce((n,r)=>n+r.b,0),left=rows.reduce((n,r)=>n+(r.b?r.b-r.s:0),0),dleft=days-(+now.slice(8))+1;
-  $('bajetnota').textContent=!tb?'Tetapkan had untuk nampak baki setiap kategori.':left<0?`Bajet terlebih ${rm(-left)}.`:cur?`Baki bajet ${rm(left)}, kira-kira ${rm(Math.floor(left/dleft))} sehari untuk ${dleft} hari lagi.`:`Baki bajet ${rm(left)}.`;
+  $('bajetnota').textContent=!tb?'Set limits to see what is left in each category.':left<0?`${rm(-left)} over budget.`:cur?`${rm(left)} of budget left, about ${rm(Math.floor(left/dleft))} a day for ${dleft} more day${dleft===1?'':'s'}.`:`${rm(left)} of budget left.`;
   // ulang
   const c={};tx.forEach(t=>{if(t.n){const k=t.j+t.k+t.s+t.n.toLowerCase();(c[k]??={t,q:0}).q++}});
   const top=Object.values(c).filter(x=>x.q>1).sort((a,b)=>b.q-a.q).slice(0,4);
@@ -265,12 +265,12 @@ function drawList(){
   const q=$('cari').value.trim().toLowerCase(),a=tx.filter(t=>!q||(t.n+' '+name(t)).toLowerCase().includes(q)).sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c);
   const g=new Map();a.forEach(t=>g.set(t.d,[...(g.get(t.d)||[]),t]));
   $('senarai').innerHTML=[...g].map(([d,l])=>{const [y,m,n]=d.split('-').map(Number),so=sum(l.filter(t=>t.j==='out'));
-    return`<h3><span>${d===day()?'Hari ini':d===day(1)?'Semalam':HARI[new Date(y,m-1,n).getDay()]}, ${n} ${BLN[m-1]}</span><span>${so?'Keluar '+rm(so):''}</span></h3>`+l.map(t=>`<div class="r"><button class="e" data-e="${esc(t.id)}" aria-label="Ubah ${esc(t.n||name(t))}, ${rm(t.s)}"><span>${esc(t.n||name(t))}${t.n?`<small>${esc(name(t))}</small>`:''}</span><b>${t.j==='in'?'+':'−'}${rm(t.s)}</b></button><button class="d" data-d="${esc(t.id)}" aria-label="Padam ${esc(t.n||name(t))}">×</button></div>`).join('')}).join('')
-    ||`<p class="note" style="padding:20px 0">${!loaded?'':q?'Tiada rekod sepadan dengan carian ini.':'Belum ada rekod bulan ini. Isi jumlah di atas dan tekan Simpan.'}</p>`;
+    return`<h3><span>${d===day()?'Today':d===day(1)?'Yesterday':HARI[new Date(y,m-1,n).getDay()]}, ${n} ${BLN[m-1]}</span><span>${so?'Out '+rm(so):''}</span></h3>`+l.map(t=>`<div class="r"><button class="e" data-e="${esc(t.id)}" aria-label="Edit ${esc(t.n||name(t))}, ${rm(t.s)}"><span>${esc(t.n||name(t))}${t.n?`<small>${esc(name(t))}</small>`:''}</span><b>${t.j==='in'?'+':'−'}${rm(t.s)}</b></button><button class="d" data-d="${esc(t.id)}" aria-label="Delete ${esc(t.n||name(t))}">×</button></div>`).join('')}).join('')
+    ||`<p class="note" style="padding:20px 0">${!loaded?'':q?'No records match this search.':'No records this month yet. Enter an amount above and tap Save.'}</p>`;
 }
 
 // komitmen bulanan
-const GRP={tetap:'Komitmen tetap',hidup:'Belanja hidup',kereta:'Penyelenggaraan kenderaan',simpan:'Simpanan dan masa depan',gaya:'Gaya hidup'};
+const GRP={tetap:'Fixed commitments',hidup:'Variable living expenses',kereta:'Transport maintenance',simpan:'Saving and future',gaya:'Lifestyle / discretionary'};
 let kom=null,kstop=null,kedit=null,view='h';
 const kref=m=>db.doc(`data/users/${uid}/komitmen-${m}`);
 const clean=v=>v&&{gaji:Number(v.gaji)||0,items:(Array.isArray(v.items)?v.items:[]).filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id),g:GRP[x.g]?x.g:'tetap',n:String(x.n||''),s:Number(x.s)||0,r:String(x.r||''),c:OUT[x.c]?x.c:'',ok:x.ok===true}))};
@@ -284,44 +284,44 @@ function drawK(so,si){
   $('ph').hidden=view!=='h';$('pk').hidden=view!=='k';
   const it=kom?.items||[],tot=sum(it),paid=sum(it.filter(x=>x.ok)),gajiTx=sum(tx.filter(t=>t.j==='in'&&t.k==='gaji')),gaji=kom?(kom.gaji||gajiTx):gajiTx,a=alloc();
   const set=(l,v)=>l.forEach((x,i)=>{$(['l1','l2','l3','kinilbl'][i]).textContent=x;$(['baki','masuk','keluar','kini'][i]).textContent=rm(v[i])});
-  $('l1').textContent='Baki bulan ini';$('l2').textContent='Masuk';$('l3').textContent='Keluar';
-  if(view==='k')set(['Baki selepas komitmen','Gaji bersih','Sudah dibayar','Belum dibayar'],[gaji-tot,gaji,paid,tot-paid]);
+  $('l1').textContent='Balance this month';$('l2').textContent='Money in';$('l3').textContent='Money out';
+  if(view==='k')set(['Balance after commitments','Net salary','Paid','Not paid yet'],[gaji-tot,gaji,paid,tot-paid]);
   else if(kom&&it.length&&gaji){
     // belanja dalam peruntukan sudah dikira sebagai komitmen; hanya lebihannya ditolak
     const per={};tx.forEach(t=>{if(t.j==='out')per[t.k]=(per[t.k]||0)+t.s});
     const extra=Object.entries(per).reduce((n,[k,v])=>n+Math.max(0,v-(a[k]||0)),0);
-    const inn=gaji+si-gajiTx;$('l1').textContent='Boleh belanja lagi';$('l2').textContent='Masuk';$('l3').textContent='Komitmen';
+    const inn=gaji+si-gajiTx;$('l1').textContent='Left to spend';$('l2').textContent='Money in';$('l3').textContent='Commitments';
     $('baki').textContent=rm(inn-tot-extra);$('masuk').textContent=rm(inn);$('keluar').textContent=rm(tot);
   }
   $('kosong').hidden=!!kom;$('ada').hidden=!kom;
   const all=months(),prev=all.filter(x=>x[0]<month&&x[1].items.length).pop();
-  $('salin').hidden=!prev;if(prev){$('salin').textContent='Salin dari '+mname(prev[0]);$('salin').dataset.m=prev[0]}
+  $('salin').hidden=!prev;if(prev){$('salin').textContent='Copy from '+mname(prev[0]);$('salin').dataset.m=prev[0]}
   if(kom&&document.activeElement!==$('gaji'))$('gaji').value=kom.gaji?(kom.gaji/100).toFixed(2):'';
-  $('knota').textContent=it.length?`${it.filter(x=>x.ok).length} daripada ${it.length} sudah dibayar. Tekan nama untuk ubah.`:'Tekan Tambah untuk masukkan bayaran pertama.';
+  $('knota').textContent=it.length?`${it.filter(x=>x.ok).length} of ${it.length} paid. Tap a name to edit.`:'Tap Add to enter your first payment.';
   const pc=v=>gaji?Math.round(v/gaji*1000)/10+'%':'';
   $('klist').innerHTML=Object.entries(GRP).map(([g,n])=>{const l=it.filter(x=>x.g===g);if(!l.length)return'';const t=sum(l);
-    return`<h3><span>${n}</span><span>${rm(t)}</span></h3>${gaji?`<p class="note">${pc(t)} daripada gaji</p>`:''}`+l.map(x=>`<div class="c"><button type="button" class="t" role="checkbox" aria-checked="${x.ok}" data-t="${esc(x.id)}" aria-label="${esc(x.n)} sudah dibayar"><i></i></button><button type="button" class="e" data-e="${esc(x.id)}"><span>${esc(x.n)}${x.r||x.c?`<small>${esc([x.r,x.c&&'untuk '+OUT[x.c]].filter(Boolean).join(', '))}</small>`:''}</span><b>${rm(x.s)}</b></button></div>`).join('')}).join('');
-  const src={};it.forEach(x=>{const k=x.r||'Tidak dinyatakan';(src[k]??={t:0,p:0}).t+=x.s;if(x.ok)src[k].p+=x.s});
+    return`<h3><span>${n}</span><span>${rm(t)}</span></h3>${gaji?`<p class="note">${pc(t)} of salary</p>`:''}`+l.map(x=>`<div class="c"><button type="button" class="t" role="checkbox" aria-checked="${x.ok}" data-t="${esc(x.id)}" aria-label="${esc(x.n)} paid"><i></i></button><button type="button" class="e" data-e="${esc(x.id)}"><span>${esc(x.n)}${x.r||x.c?`<small>${esc([x.r,x.c&&'for '+OUT[x.c]].filter(Boolean).join(', '))}</small>`:''}</span><b>${rm(x.s)}</b></button></div>`).join('')}).join('');
+  const src={};it.forEach(x=>{const k=x.r||'Not specified';(src[k]??={t:0,p:0}).t+=x.s;if(x.ok)src[k].p+=x.s});
   $('sbox').hidden=!it.length;
-  $('slist').innerHTML=Object.entries(src).sort((a,b)=>b[1].t-a[1].t).map(([k,v])=>`<div class="k"><p><span>${esc(k)}</span><b>${rm(v.t)}</b></p><div class="bar"><i style="width:${v.t?v.p/v.t*100:0}%"></i></div><small>${v.p>=v.t?'Selesai':`Belum selesai ${rm(v.t-v.p)}`}</small></div>`).join('');
-  $('krl').innerHTML=Object.keys(src).filter(k=>k!=='Tidak dinyatakan').map(k=>`<option value="${esc(k)}">`).join('');
+  $('slist').innerHTML=Object.entries(src).sort((a,b)=>b[1].t-a[1].t).map(([k,v])=>`<div class="k"><p><span>${esc(k)}</span><b>${rm(v.t)}</b></p><div class="bar"><i style="width:${v.t?v.p/v.t*100:0}%"></i></div><small>${v.p>=v.t?'Done':`${rm(v.t-v.p)} still to pay`}</small></div>`).join('');
+  $('krl').innerHTML=Object.keys(src).filter(k=>k!=='Not specified').map(k=>`<option value="${esc(k)}">`).join('');
   const cmp=all.filter(x=>x[1].gaji&&x[1].items.length).slice(-6).reverse();$('bbox').hidden=cmp.length<2;
-  $('blist').innerHTML=cmp.map(([m,v])=>{const t=sum(v.items);return`<div class="k"><p><span>${mname(m)}</span><b>${Math.round(t/v.gaji*100)}%</b></p><div class="bar ${t>v.gaji?'over':''}"><i style="width:${Math.min(100,t/v.gaji*100)}%"></i></div><small>Komitmen ${rm(t)}, baki ${rm(v.gaji-t)}</small></div>`}).join('');
+  $('blist').innerHTML=cmp.map(([m,v])=>{const t=sum(v.items);return`<div class="k"><p><span>${mname(m)}</span><b>${Math.round(t/v.gaji*100)}%</b></p><div class="bar ${t>v.gaji?'over':''}"><i style="width:${Math.min(100,t/v.gaji*100)}%"></i></div><small>Commitments ${rm(t)}, balance ${rm(v.gaji-t)}</small></div>`}).join('');
 }
 $('tab').onclick=e=>{const v=e.target.dataset.v;if(v){view=v;try{localStorage.setItem('duitharian-tab',v)}catch{}draw()}};
-$('salin').onclick=async()=>{const p=months().find(x=>x[0]===$('salin').dataset.m);if(p&&await saveK({gaji:p[1].gaji,items:p[1].items.map(x=>({...x,id:nid(),ok:false}))}))toast('Senarai disalin. Semak gaji dan jumlah.')};
+$('salin').onclick=async()=>{const p=months().find(x=>x[0]===$('salin').dataset.m);if(p&&await saveK({gaji:p[1].gaji,items:p[1].items.map(x=>({...x,id:nid(),ok:false}))}))toast('List copied. Check the salary and amounts.')};
 $('mula').onclick=()=>saveK({gaji:0,items:[]});
-$('gaji').onchange=async()=>{const v=$('gaji').value.trim(),s=v?parse(v):0;if(isNaN(s)){toast('Semak jumlah gaji.');return}if(kom)await saveK({...kom,gaji:s})};
+$('gaji').onchange=async()=>{const v=$('gaji').value.trim(),s=v?parse(v):0;if(isNaN(s)){toast('Check the salary amount.');return}if(kom)await saveK({...kom,gaji:s})};
 $('kg').innerHTML=Object.entries(GRP).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
-$('kc').innerHTML='<option value="">Tiada, dibayar terus</option>'+Object.entries(OUT).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
-function kform(x){kedit=x?.id||null;$('kft').textContent=x?'Ubah komitmen':'Komitmen baru';$('kn').value=x?.n||'';$('ks').value=x?(x.s/100).toFixed(2):'';$('kr').value=x?.r||'';$('kg').value=x?.g||'tetap';$('kc').value=x?.c||'';$('kpadam').hidden=!x;$('kf').hidden=false;$('kf').scrollIntoView({block:'center'});$('kn').focus({preventScroll:true})}
+$('kc').innerHTML='<option value="">None, paid directly</option>'+Object.entries(OUT).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
+function kform(x){kedit=x?.id||null;$('kft').textContent=x?'Edit commitment':'New commitment';$('kn').value=x?.n||'';$('ks').value=x?(x.s/100).toFixed(2):'';$('kr').value=x?.r||'';$('kg').value=x?.g||'tetap';$('kc').value=x?.c||'';$('kpadam').hidden=!x;$('kf').hidden=false;$('kf').scrollIntoView({block:'center'});$('kn').focus({preventScroll:true})}
 $('tambah').onclick=()=>kform();$('kbatal').onclick=()=>{$('kf').hidden=true};
 $('kf').onsubmit=async e=>{e.preventDefault();if(!kom)return;const n=$('kn').value.trim(),s=$('ks').value.trim()?parse($('ks').value):0;
-  if(!n){toast('Isi nama komitmen.');$('kn').focus();return}if(isNaN(s)){toast('Semak jumlah komitmen.');$('ks').focus();return}
+  if(!n){toast('Enter a name.');$('kn').focus();return}if(isNaN(s)){toast('Check the amount.');$('ks').focus();return}
   const o={n,s,r:$('kr').value.trim(),g:$('kg').value,c:$('kc').value},items=kedit?kom.items.map(x=>x.id===kedit?{...x,...o}:x):[...kom.items,{id:nid(),ok:false,...o}];
-  if(await saveK({...kom,items})){$('kf').hidden=true;toast('Komitmen disimpan.')}};
+  if(await saveK({...kom,items})){$('kf').hidden=true;toast('Commitment saved.')}};
 $('kpadam').onclick=async()=>{const i=kom.items.findIndex(x=>x.id===kedit),x=kom.items[i],m=month;if(!x)return;
-  if(await saveK({...kom,items:kom.items.filter(y=>y!==x)})){$('kf').hidden=true;gone={fn:async()=>{const v=clean(sandaran.eksport()[`data/users/${uid}/komitmen-${m}`]);if(v){v.items.splice(i,0,x);if(await saveK(v,m))toast('Komitmen dikembalikan.')}}};toast('Komitmen dipadam.',true)}};
+  if(await saveK({...kom,items:kom.items.filter(y=>y!==x)})){$('kf').hidden=true;gone={fn:async()=>{const v=clean(sandaran.eksport()[`data/users/${uid}/komitmen-${m}`]);if(v){v.items.splice(i,0,x);if(await saveK(v,m))toast('Commitment restored.')}}};toast('Commitment deleted.',true)}};
 $('klist').onclick=async e=>{const t=e.target.closest('[data-t]'),d=e.target.closest('[data-e]');
   if(t){const id=t.dataset.t;await saveK({...kom,items:kom.items.map(x=>x.id===id?{...x,ok:!x.ok}:x)});$('klist').querySelector(`[data-t="${CSS.escape(id)}"]`)?.focus({preventScroll:true})}
   if(d){const x=kom.items.find(x=>x.id===d.dataset.e);if(x)kform(x)}};
@@ -330,14 +330,14 @@ try{if(localStorage.getItem('duitharian-tab')==='k')view='k'}catch{}
 function openMonth(m){
   kstop?.();kom=null;$('kf').hidden=true;$('gaji').blur();
   if(!db||!uid){month=m;draw();return}
-  stop?.();clearTimeout(timer);month=m;tx=[];loaded=false;status('Memuatkan rekod…');draw();
-  timer=setTimeout(()=>status('Rekod belum dapat dicapai atau mungkin belum terkini. Semak sambungan internet.'),10000);
+  stop?.();clearTimeout(timer);month=m;tx=[];loaded=false;status('Loading records…');draw();
+  timer=setTimeout(()=>status('Records could not be reached yet. Reopen this page.'),10000);
   kstop=kref(m).onSnapshot(s=>{kom=clean(s.data())||null;draw()},()=>{});
   stop=col(m).onSnapshot(s=>{
     if(!s.metadata.fromCache){clearTimeout(timer);status('')}
     tx=s.docs.map(d=>{const v=d.data();return{id:d.id,j:v.j==='in'?'in':'out',s:Number(v.s)||0,k:String(v.k||''),n:String(v.n||''),d:/^\d{4}-\d\d-\d\d$/.test(v.d)?v.d:m+'-01',c:Number(v.c)||0}});
     if(!s.metadata.fromCache||tx.length)loaded=true;draw();
-  },()=>{clearTimeout(timer);status('Sambungan ke rekod terputus. Tutup dan buka semula halaman ini.')});
+  },()=>{clearTimeout(timer);status('Lost access to your records. Close and reopen this page.')});
 }
 const shift=n=>{const [y,m]=month.split('-').map(Number),d=new Date(y,m-1+n,1);openMonth(iso(d).slice(0,7))};
 $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
@@ -351,19 +351,19 @@ $('ulang').onclick=e=>{const t=tx.find(t=>t.id===e.target.dataset.id);if(t){f.j=
 $('borang').onsubmit=async e=>{
   e.preventDefault();err('');
   const s=parse($('jumlah').value);
-  if(!(s>0)){err('Masukkan jumlah yang betul, contohnya 12.50.');$('jumlah').focus();return}
+  if(!(s>0)){err('Enter a valid amount, for example 12.50.');$('jumlah').focus();return}
   const d=f.h==='x'?$('tarikh').value:day(+f.h);
-  if(!/^\d{4}-\d\d-\d\d$/.test(d)){err('Pilih tarikh.');return}
-  if(!db||!uid){err('Rekod belum bersambung. Tunggu sebentar dan cuba lagi.');return}
-  const old=edit,to=d.slice(0,7),b=$('simpan');b.disabled=true;b.textContent='Menyimpan…';
+  if(!/^\d{4}-\d\d-\d\d$/.test(d)){err('Choose a date.');return}
+  if(!db||!uid){err('Records are not ready yet. Wait a moment and try again.');return}
+  const old=edit,to=d.slice(0,7),b=$('simpan');b.disabled=true;b.textContent='Saving…';
   try{
     const ref=old?col(to).doc(old.id):col(to).doc();
     await ref.set({j:f.j,k:f.k,s,n:$('nota').value.trim(),d,c:old?old.c:Date.now()});
     if(old&&old.m!==to)await col(old.m).doc(old.id).delete();
-    reset();keep();toast(old?'Rekod dikemas kini.':'Disimpan: '+rm(s));
+    reset();keep();toast(old?'Record updated.':'Saved: '+rm(s));
     if(to!==month)openMonth(to);
   }catch(x){err(why(x))}
-  b.disabled=false;b.textContent=edit?'Simpan perubahan':'Simpan';
+  b.disabled=false;b.textContent=edit?'Save changes':'Save';
 };
 
 $('senarai').onclick=async e=>{
@@ -372,35 +372,35 @@ $('senarai').onclick=async e=>{
     edit={id:t.id,m:month,c:t.c};f={j:t.j,k:t.k,h:'x'};$('jumlah').value=(t.s/100).toFixed(2);$('nota').value=t.n;$('tarikh').value=t.d;err('');drawForm();keep();
     $('borang').scrollIntoView({block:'start'});$('jumlah').focus({preventScroll:true})}
   if(db_){const t=tx.find(t=>t.id===db_.dataset.d);if(!t)return;const m=month;
-    try{await col(m).doc(t.id).delete();if(edit?.id===t.id)reset();gone={m,t};toast('Rekod dipadam.',true)}catch(x){toast('Tidak dapat dipadam. Cuba lagi.')}}
+    try{await col(m).doc(t.id).delete();if(edit?.id===t.id)reset();gone={m,t};toast('Record deleted.',true)}catch(x){toast('Could not delete. Try again.')}}
 };
-$('undo').onclick=async()=>{if(!gone)return;if(gone.fn){const g=gone;gone=null;await g.fn();return}const {m,t:{id,...v}}=gone;try{await col(m).doc(id).set(v);gone=null;toast('Rekod dikembalikan.')}catch(x){toast(why(x),true)}};
+$('undo').onclick=async()=>{if(!gone)return;if(gone.fn){const g=gone;gone=null;await g.fn();return}const {m,t:{id,...v}}=gone;try{await col(m).doc(id).set(v);gone=null;toast('Record restored.')}catch(x){toast(why(x),true)}};
 $('cari').oninput=()=>{drawList();keep()};
 
 const showBajet=o=>{$('bajetform').hidden=!o;$('katlist').hidden=o;$('ubahbajet').hidden=o};
 $('ubahbajet').onclick=()=>{
-  if(!bajetReady){toast('Bajet masih dimuatkan. Cuba sebentar lagi.');return}
-  $('bajetrow').innerHTML=Object.entries(OUT).map(([k,n])=>`<label class="b">${esc(n)}<input id="b-${k}" inputmode="decimal" autocomplete="off" placeholder="Tiada had" value="${bajet[k]?(bajet[k]/100).toFixed(2):''}"></label>`).join('');showBajet(true)};
+  if(!bajetReady){toast('Budget is still loading. Try again in a moment.');return}
+  $('bajetrow').innerHTML=Object.entries(OUT).map(([k,n])=>`<label class="b">${esc(n)}<input id="b-${k}" inputmode="decimal" autocomplete="off" placeholder="No limit" value="${bajet[k]?(bajet[k]/100).toFixed(2):''}"></label>`).join('');showBajet(true)};
 $('bajetbatal').onclick=()=>showBajet(false);
 $('bajetform').onsubmit=async e=>{
   e.preventDefault();const had={};
-  for(const k in OUT){const v=$('b-'+k).value.trim();if(!v)continue;const s=parse(v);if(isNaN(s)){toast('Semak bajet '+OUT[k]+'.');$('b-'+k).focus();return}if(s)had[k]=s}
+  for(const k in OUT){const v=$('b-'+k).value.trim();if(!v)continue;const s=parse(v);if(isNaN(s)){toast('Check the budget for '+OUT[k]+'.');$('b-'+k).focus();return}if(s)had[k]=s}
   const b=e.submitter||$('bajetform').querySelector('.main');b.disabled=true;
-  try{await db.doc(`data/users/${uid}/bajet`).set({had});bajet=had;showBajet(false);draw();toast('Bajet disimpan.')}catch(x){toast(why(x))}
+  try{await db.doc(`data/users/${uid}/bajet`).set({had});bajet=had;showBajet(false);draw();toast('Budget saved.')}catch(x){toast(why(x))}
   b.disabled=false;
 };
 
 $('csv').onclick=async()=>{
-  if(!tx.length){toast('Tiada rekod untuk dimuat turun.');return}
+  if(!tx.length){toast('No records to download.');return}
   const q=s=>'"'+String(s).replace(/^[=+\-@\t]/,"'$&").replace(/"/g,'""')+'"';
-  const data='\ufeffTarikh,Jenis,Kategori,Nota,Jumlah (RM)\r\n'+[...tx].sort((a,b)=>a.d.localeCompare(b.d)||a.c-b.c).map(t=>[t.d,t.j==='in'?'Masuk':'Keluar',q(name(t)),q(t.n),(t.s/100).toFixed(2)].join(',')).join('\r\n');
-  try{await dl.save({filename:`duit-harian-${month}.csv`,data})}catch(x){toast('Muat turun tidak dibuat.')}
+  const data='\ufeffDate,Type,Category,Note,Amount (RM)\r\n'+[...tx].sort((a,b)=>a.d.localeCompare(b.d)||a.c-b.c).map(t=>[t.d,t.j==='in'?'In':'Out',q(name(t)),q(t.n),(t.s/100).toFixed(2)].join(',')).join('\r\n');
+  try{await dl.save({filename:`duit-harian-${month}.csv`,data})}catch(x){toast('The download did not go through.')}
 };
 
-$('sandar').onclick=()=>dl?.save({filename:`duit-harian-sandaran-${day()}.json`,data:JSON.stringify(sandaran.eksport())});
+$('sandar').onclick=()=>dl?.save({filename:`duit-harian-backup-${day()}.json`,data:JSON.stringify(sandaran.eksport())});
 $('pulih').onclick=()=>$('fail').click();
 $('fail').onchange=async()=>{const x=$('fail').files[0];if(!x)return;
-  try{const n=sandaran.import(JSON.parse(await x.text()));toast(n?`Dipulihkan: ${n.n} rekod harian, ${n.b} bulan komitmen.`:'Fail ini bukan sandaran Duit Harian.');draw()}catch(e){toast('Sandaran tidak dapat dipulihkan.')}
+  try{const n=sandaran.import(JSON.parse(await x.text()));toast(n?`Restored ${n.n} daily records and ${n.b} months of commitments.`:'This file is not a Duit Harian backup.');draw()}catch(e){toast('The backup could not be restored.')}
   $('fail').value=''};
 // kekalkan borang bila halaman dikemas kini
 const hot=window.claude?.hot;
@@ -411,12 +411,12 @@ let pendingB=null;
 async function start(d){
   if(d?.f){f=d.f;edit=d.edit||null;month=d.month||month;$('jumlah').value=d.a||'';$('nota').value=d.n||'';$('tarikh').value=d.t||'';$('cari').value=d.q||'';pendingB=d.b}
   drawForm();draw();
-  if(!window.claude?.use){status('Penyimpanan tidak tersedia dalam pelayar ini.');return}
-  timer=setTimeout(()=>status('Rekod belum dapat dimuatkan. Buka semula halaman ini.'),10000);
+  if(!window.claude?.use){status('Storage is not available in this browser.');return}
+  timer=setTimeout(()=>status('Records have not loaded yet. Reopen this page.'),10000);
   claude.use('downloads').then(x=>{dl=x;$('csv').hidden=!x}).catch(()=>{});
   const [D,U]=await Promise.all([claude.use('db'),claude.use('user')]).catch(()=>[]);
   uid=U?await U.id():null;db=D||null;clearTimeout(timer);
-  if(!db||!uid){status('Pelayar ini menyekat simpanan. Keluar dari mod incognito atau benarkan data laman.');return}
+  if(!db||!uid){status('This browser is blocking storage. Leave incognito mode or allow site data.');return}
   openMonth(month);
   db.doc(`data/users/${uid}/bajet`).onSnapshot(s=>{
     const had=s.data()?.had||{};bajet={};for(const k in OUT)if(Number(had[k])>0)bajet[k]=Number(had[k]);
