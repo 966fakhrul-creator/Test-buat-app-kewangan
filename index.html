@@ -63,7 +63,9 @@ input{-webkit-appearance:none;appearance:none}::placeholder{color:var(--soft);op
 .hero{background:var(--pink);color:var(--on);border-radius:26px;padding:20px 20px 18px;position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;right:-70px;top:-90px;width:230px;height:230px;border-radius:50%;background:color-mix(in oklab,var(--pink) 80%,#fff)}
 .hero>*{position:relative;z-index:1}
-.hero #l1{font-weight:600}
+.hero #l1{font-weight:600;padding-right:50px}
+.hero #mata{position:absolute;z-index:2;right:12px;top:10px;width:46px;padding:0;display:grid;place-items:center;background:none;color:var(--on)}#mata[aria-pressed=true] .off,#mata[aria-pressed=false] .on{display:none}
+.sorok:not(:focus){-webkit-text-security:disc}
 #baki{font-size:clamp(38px,11vw,54px);font-weight:800;line-height:1.1;letter-spacing:-.035em;overflow-wrap:anywhere}
 #sub{font-size:14px;font-weight:600;margin-top:4px;min-height:21px}
 #split{display:flex;gap:3px;height:14px;margin:16px 0 14px;border-radius:7px;overflow:hidden;background:color-mix(in oklab,var(--pink) 62%,var(--on2))}
@@ -78,7 +80,7 @@ input{-webkit-appearance:none;appearance:none}::placeholder{color:var(--soft);op
   <div class="top"><h1>Kira<small>by Fakhrul</small></h1>
     <nav class="nav" aria-label="Choose month"><button id="prev" aria-label="Previous month">‹</button><b id="bulan" aria-live="polite"></b><button id="next" aria-label="Next month">›</button></nav></div>
   <section class="hero" id="hero" aria-label="Summary">
-    <p id="l1">Balance this month</p><p class="num" id="baki">RM –</p><p id="sub"></p>
+    <button type="button" id="mata" aria-pressed="false" aria-label="Show salary"><span class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></svg></span><span class="off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /> <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /> <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /> <path d="m2 2 20 20" /></svg></span></button><p id="l1">Balance this month</p><p class="num" id="baki">RM –</p><p id="sub"></p>
     <div id="split" aria-hidden="true"><i></i><i></i></div>
     <div class="fig"><div><span id="l2">Money in</span><p class="num" id="masuk">RM –</p></div><div><span id="l3" class="k1">Monthly</span><p class="num" id="keluar">RM –</p></div><div id="f4"><span id="kinilbl" class="k2">Spent</span><p class="num" id="kini">RM –</p></div></div>
   </section>
@@ -365,10 +367,13 @@ function draw(){
   // ulang
   const c={};tx.forEach(t=>{if(t.n){const k=t.j+t.k+t.s+t.n.toLowerCase();(c[k]??={t,q:0}).q++}});
   const top=Object.values(c).filter(x=>x.q>1).sort((a,b)=>b.q-a.q).slice(0,4);
-  $('ulangbox').hidden=!top.length;$('ulang').innerHTML=top.map(x=>`<button type="button" data-id="${esc(x.t.id)}">${esc(x.t.n)} · ${rm(x.t.s)}</button>`).join('');
+  $('ulangbox').hidden=!top.length;$('ulang').innerHTML=top.map(x=>`<button type="button" data-id="${esc(x.t.id)}">${esc(x.t.n)} · ${amt(x.t)}</button>`).join('');
   drawList();drawK(so,si);
 }
-const row=(t,d)=>`<div class="r"><button type="button" class="e" data-e="${esc(t.id)}" aria-label="Edit ${esc(t.n||name(t))}, ${rm(t.s)}">${icon(t.k)}<span>${esc(t.n||name(t))}<small>${esc([t.n&&name(t),d].filter(Boolean).join(', '))}</small></span><b class="${t.j}">${t.j==='in'?'+':'−'}${rm(t.s)}</b></button><button type="button" class="d" data-d="${esc(t.id)}" aria-label="Delete ${esc(t.n||name(t))}"><svg viewBox="0 0 24 24" aria-hidden="true">${DEL}</svg></button></div>`;
+// gaji disorok setiap kali app dibuka; ikon mata menunjukkannya sehingga app ditutup
+let peek=false;const DOTS='RM ••••',isPayIn=t=>t.j==='in'&&t.k==='gaji',amt=t=>!peek&&isPayIn(t)?DOTS:rm(t.s),said=t=>!peek&&isPayIn(t)?'amount hidden':rm(t.s);
+$('mata').onclick=()=>{peek=!peek;draw()};
+const row=(t,d)=>`<div class="r"><button type="button" class="e" data-e="${esc(t.id)}" aria-label="Edit ${esc(t.n||name(t))}, ${said(t)}">${icon(t.k)}<span>${esc(t.n||name(t))}<small>${esc([t.n&&name(t),d].filter(Boolean).join(', '))}</small></span><b class="${t.j}">${t.j==='in'?'+':'−'}${amt(t)}</b></button><button type="button" class="d" data-d="${esc(t.id)}" aria-label="Delete ${esc(t.n||name(t))}"><svg viewBox="0 0 24 24" aria-hidden="true">${DEL}</svg></button></div>`;
 function drawList(){
   $('recent').innerHTML=[...tx].sort((a,b)=>b.d.localeCompare(a.d)||b.c-a.c).slice(0,5).map(t=>row(t,t.d===day()?'Today':t.d===day(1)?'Yesterday':+t.d.slice(8)+' '+BLN[+t.d.slice(5,7)-1])).join('')||`<p class="note" style="padding:10px 0 2px">${loaded?'Nothing recorded this month yet. Tap the pink + button to add your first record.':''}</p>`;
   $('semua').hidden=tx.length<1;
@@ -471,7 +476,7 @@ function nextAsk(){
   const d=findDup();
   if(d)return{q:`${d.x.n} (${rm(d.x.s)}) is deducted every month, and you also recorded ${rm(d.t.s)}${d.t.n?` "${d.t.n}"`:''} under ${name(d.t)}. Is it the same payment?${d.t.s!==d.x.s?` If yes, ${d.x.n} becomes ${rm(d.t.s)} for ${mname(month)} only.`:''}`,y:'Same payment',n:'Different',Y:()=>answer(d,true),N:()=>answer(d,false)};
   const g=sum(tx.filter(t=>t.j==='in'&&t.k==='gaji'));
-  if(kom?.gaji&&g&&g!==kom.gaji&&g!==kom.gk)return{q:`Your salary is ${rm(kom.gaji)} in Monthly, but you recorded ${rm(g)}. Which one is right for ${mname(month)}?`,y:'Use '+rm(g),n:'Keep '+rm(kom.gaji),Y:async()=>{if(await saveK({...kom,gaji:g}))toast('Salary updated for '+mname(month)+'.')},N:()=>saveK({...kom,gk:g})};
+  if(kom?.gaji&&g&&g!==kom.gaji&&g!==kom.gk)return{q:peek?`Your salary is ${rm(kom.gaji)} in Monthly, but you recorded ${rm(g)}. Which one is right for ${mname(month)}?`:`Your salary in Monthly is different from the one you recorded for ${mname(month)}. Which one is right? Tap the eye above to see both.`,y:peek?'Use '+rm(g):'Use recorded',n:peek?'Keep '+rm(kom.gaji):'Keep Monthly',Y:async()=>{if(await saveK({...kom,gaji:g}))toast('Salary updated for '+mname(month)+'.')},N:()=>saveK({...kom,gk:g})};
   const b=memo('sandaran')||{};
   if(since(b.t)>=7&&since(b.later)>=3&&Object.keys(sandaran.eksport()).length>=5)return{q:b.t?`Your last backup was ${since(b.t)} days ago. Save a new one?`:'You have no backup yet. If this phone is lost or Chrome data is cleared, your records are gone.',y:'Save backup',n:'Later',Y:()=>$('sandar').click(),N:()=>{memo('sandaran',{...b,later:Date.now()});draw()}};
   return null}
@@ -498,7 +503,7 @@ function drawLeft(){
   const l=[...new Set([...by.keys(),...ks.keys()])].filter(m=>m<=now).sort().reverse().map(m=>({m,s:tally(by.get(m)||[],ks.get(m)),rec:(by.get(m)||[]).some(t=>t.j==='out'),k:!!ks.get(m)?.items.length,inc:!!ks.get(m)?.gaji||(by.get(m)||[]).some(t=>t.j==='in')})).filter(x=>x.rec||x.k||by.has(x.m));
   const done=l.filter(x=>x.m<now&&x.rec&&x.inc);$('lbox').hidden=!l.length;
   $('lnote').textContent=done.length?`${rm(sum(done))} in total from ${done.length} finished ${done.length===1?'month':'months'}. It is not added to the next month.`:'What is left when each month ends is kept here. It is not added to the next month.';
-  $('llist').innerHTML=l.map(x=>`<div class="lf"><span>${mname(x.m)}<small>${x.m===now?'So far, ends '+long(endOf(x.m)):!x.inc?'No money in was recorded, not in the total':x.rec?short(startOf(x.m))+' – '+short(endOf(x.m)):'Daily spending was not recorded, not in the total'}</small></span><b class="${x.s>0&&x.m<now?'in':''}">${rm(x.s)}</b></div>`).join('')}
+  $('llist').innerHTML=l.map(x=>`<div class="lf"><span>${mname(x.m)}<small>${x.m===now?'So far, ends '+long(endOf(x.m)):!x.inc?'No money in was recorded, not in the total':x.rec?short(startOf(x.m))+' – '+short(endOf(x.m)):'Daily spending was not recorded, not in the total'}</small></span><b class="${x.s>0&&x.m<now?'in':''}">${!peek&&!x.rec&&!x.k?DOTS:rm(x.s)}</b></div>`).join('')}
 let busy=false;const reply=async k=>{if(!asking||busy)return;busy=true;try{await asking[k]()}finally{busy=false}};
 $('dupy').onclick=()=>reply('Y');$('dupn').onclick=()=>reply('N');
 async function saveK(v,m=month){try{await kref(m).set(v);return true}catch(x){toast(why(x));return false}}
@@ -524,7 +529,7 @@ function drawK(so,si){
   $('sub').textContent=!loaded?'':view==='k'?(gaji?`${Math.round(tot/gaji*100)}% of salary goes to commitments`:''):left<0?`${rm(-left)} more than you have`:cur?`Today ${rm(today)}${left>0?`, ${rm(Math.floor(left/dl))} a day left`:''}`:spent?`${rm(Math.round(spent/nd))} spent per day on average`:'';
   $('kosong').hidden=!!kom;$('ada').hidden=$('gbox').hidden=!kom;
   const mt=mst?sum(mst.items):0;$('fixsum').textContent=mst?rm(mt):'Not set yet';$('fixn').textContent=mst?`${mst.items.length} fixed ${mst.items.length===1?'amount':'amounts'}${mst.from>month?', starts '+mname(mst.from):''}`:'Rent, car, bills, savings';$('fixbtn').textContent=mst?'Edit':'Set amounts';$('fixbtn').className=mst?'':'main';
-  if(view==='k')drawLeft();$('paynote').textContent=!pay||pay.d===1?'Your month starts on the 1st.':`Usually day ${pay.d}. ${mname(month)} runs from ${long(startOf(month))} to ${long(endOf(month))}.`;asking=nextAsk();$('dup').hidden=!asking;if(asking){$('dupt').textContent=asking.q;$('dupy').textContent=asking.y;$('dupn').textContent=asking.n}
+  if(!peek&&loaded){$('masuk').textContent=DOTS;if(base>0&&!(s1+s2)){$('baki').textContent=DOTS;$('sub').textContent='Nothing deducted yet. Tap the eye to see it.'}}$('mata').setAttribute('aria-pressed',peek);$('mata').setAttribute('aria-label',peek?'Hide salary':'Show salary');for(const i of['gaji','feg'])$(i).classList.toggle('sorok',!peek);if(view==='k')drawLeft();$('paynote').textContent=!pay||pay.d===1?'Your month starts on the 1st.':`Usually day ${pay.d}. ${mname(month)} runs from ${long(startOf(month))} to ${long(endOf(month))}.`;asking=nextAsk();$('dup').hidden=!asking;if(asking){$('dupt').textContent=asking.q;$('dupy').textContent=asking.y;$('dupn').textContent=asking.n}
   {const b=memo('sandaran');$('bila').textContent=b?.t?`Last backup: ${new Date(b.t).getDate()} ${BLN[new Date(b.t).getMonth()]} ${new Date(b.t).getFullYear()}`:'No backup saved yet.';$('batalpulih').hidden=!memo('sebelum')}
   const all=months(),prev=all.filter(x=>x[0]<month&&x[1].items.length).pop();
   $('salin').hidden=!prev;if(prev){$('salin').textContent='Copy from '+mname(prev[0]);$('salin').dataset.m=prev[0]}
@@ -622,12 +627,12 @@ $('borang').onsubmit=async e=>{
   const d=f.h==='x'?$('tarikh').value:day(+f.h);
   if(!/^\d{4}-\d\d-\d\d$/.test(d)){err('Choose a date.');return}
   if(!db||!uid){err('Records are not ready yet. Wait a moment and try again.');return}
-  const old=edit,to=d.slice(0,7),b=$('simpan');b.disabled=true;b.textContent='Saving…';
+  const jk=[f.j,f.k],old=edit,to=d.slice(0,7),b=$('simpan');b.disabled=true;b.textContent='Saving…';
   try{
     const ref=old?col(to).doc(old.id):col(to).doc();
     await ref.set({j:f.j,k:f.k,s,n:$('nota').value.trim(),d,c:old?old.c:Date.now(),p:old?.p&&old.s===s?old.p:''});
     if(old&&old.m!==to)await col(old.m).doc(old.id).delete();
-    reset();keep();sheet('borang',false);if(asking)scrollTo(0,0);toast(old?'Record updated.':'Saved: '+rm(s));
+    reset();keep();sheet('borang',false);if(asking)scrollTo(0,0);toast(old?'Record updated.':'Saved: '+amt({j:jk[0],k:jk[1],s}));
     {const cy=cycleOf(d);if(cy!==month)openMonth(cy)}
   }catch(x){err(why(x))}
   b.disabled=false;b.textContent=edit?'Save changes':'Save';
