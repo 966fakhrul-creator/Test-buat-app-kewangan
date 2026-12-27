@@ -84,6 +84,7 @@ input{-webkit-appearance:none;appearance:none}::placeholder{color:var(--soft);op
   </section>
 </header>
 <p id="status" class="card" role="status">Loading records…</p>
+<section class="card" id="dup" aria-label="Needs your answer" style="margin-top:14px" hidden><p id="dupt"></p><div class="chips"><button id="dupy" class="main" type="button"></button><button id="dupn" type="button"></button></div></section>
 <main style="margin-top:14px">
 
 <style>
@@ -106,7 +107,6 @@ input{-webkit-appearance:none;appearance:none}::placeholder{color:var(--soft);op
 </style>
 <div class="pane two-col" id="p-h">
   <section class="card full" id="fix"><span class="ic" style="--c:var(--pink)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></span><span><small>Deducted every month</small><b id="fixsum"></b><small id="fixn"></small></span><button id="fixbtn" type="button"></button></section>
-  <section class="card full" id="dup" hidden><p id="dupt"></p><div class="chips"><button id="dupy" class="main" type="button">Same payment</button><button id="dupn" type="button">Different</button></div></section>
   <div class="col">
     <section class="card"><div class="hd"><h2>Recent</h2><button type="button" id="semua">See all</button></div><div id="recent"></div></section>
     <section class="card"><h2>Daily spending</h2><p class="note" id="cartanota"></p><div id="carta" role="img"></div><div class="ax" id="paksi"></div></section>
@@ -156,7 +156,7 @@ input{-webkit-appearance:none;appearance:none}::placeholder{color:var(--soft);op
 </style>
 <div class="pane two-col" id="p-m" hidden>
   <section class="card full"><h2>Theme colour</h2><div id="warna"></div><p class="note" style="margin-bottom:6px">Appearance</p><div class="seg" id="mod" role="group" aria-label="Appearance"><button type="button" data-v="">Automatic</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></section>
-  <section class="card"><span class="ic" style="--c:#2fa66a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><h2 style="margin-top:12px">Keep your records safe</h2><p class="note" style="margin:6px 0 16px">Records are kept in this browser only. They are lost if browser data is cleared or you change phones, so save a backup now and then.</p><div class="chips"><button id="sandar" class="main" type="button">Save backup</button><button id="pulih" type="button">Restore backup</button></div><input id="fail" type="file" accept=".json,application/json" hidden></section>
+  <section class="card"><span class="ic" style="--c:#2fa66a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><h2 style="margin-top:12px">Keep your records safe</h2><p class="note" style="margin:6px 0 16px">Records are kept in this browser only. They are lost if browser data is cleared or you change phones, so save a backup now and then.</p><div class="chips"><button id="sandar" class="main" type="button">Save backup</button><button id="kongsi" type="button" hidden>Send to another app</button><button id="pulih" type="button">Restore backup</button><button id="batalpulih" type="button" hidden>Undo last restore</button></div><p class="note" id="bila" style="margin-top:12px"></p><input id="fail" type="file" accept=".json,.txt,application/json,text/plain" hidden></section>
   <section class="card"><h2>Kira by Fakhrul</h2><p class="note" style="margin-top:6px">Spending tracker in Ringgit. Works offline, no sign in. Nobody else can see your records through this link.</p></section>
 </div>
 </main></div>
@@ -173,6 +173,7 @@ dialog::backdrop{background:#020d12b3}
 @media(min-width:820px){dialog{margin:auto;border-radius:26px}}
 dialog form{display:grid;gap:15px;padding:18px 18px 0}
 .act{display:flex;gap:8px;position:sticky;bottom:0;background:var(--card);padding:10px 0 calc(16px + env(safe-area-inset-bottom,0px))}.act .main{flex:1;min-height:54px}
+.act.q>:not(.ask){display:none}.ask{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.ask p{grid-column:1/-1;font-weight:700}.ask button{min-height:50px}
 .amt{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;letter-spacing:-.03em}.amt span{font-size:24px;color:var(--soft)}
 .amt input{border:0;background:none;font-size:46px;font-weight:800;padding:0;min-height:64px;width:5.2em;letter-spacing:-.03em;border-radius:0;border-bottom:3px solid var(--line)}.amt input:focus{outline:0;border-color:var(--pink)}
 #kat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -227,6 +228,13 @@ dialog form{display:grid;gap:15px;padding:18px 18px 0}
   <p class="note">Total limit for each category (RM), including its Monthly amounts. Leave empty to use the Monthly amount shown.</p><div id="bajetrow"></div>
   <div class="act"><button class="main">Save budget</button></div>
 </form></dialog>
+<dialog aria-labelledby="pt"><form id="pform" novalidate>
+  <div class="hd"><h2 id="pt">Restore backup</h2><button type="button" id="pbatal">Close</button></div>
+  <p id="pinfo"></p>
+  <div class="tot"><b>Add missing</b><p class="note">Keeps everything on this phone and adds only what is not here yet.</p></div>
+  <div class="tot"><b>Replace everything</b><p class="note">This phone will hold only what is in the file. Newer records are removed.</p></div>
+  <div class="act"><button class="main" type="button" id="padd">Add missing</button><button type="button" id="prep" style="min-height:54px">Replace everything</button></div>
+</form></dialog>
 <div id="toast" role="status" popover="manual" hidden><span id="tmsg"></span><button id="undo" type="button">Undo</button></div>
 
 <script>
@@ -248,11 +256,16 @@ const save=async({filename,data})=>{const a=document.createElement('a');a.href=U
 window.claude={use:async n=>n==='user'?{id:async()=>'saya'}:n==='downloads'?{save}:ok?db:null};
 window.sandaran={
   eksport:()=>Object.fromEntries(keys().map(k=>[k,read(k)])),
-  import(o){let n=0,b=0;const old={};
-    const good=Object.entries(o||{}).filter(([k,v])=>v&&typeof v==='object'&&(/^data\/users\/saya\/\d{4}-\d\d\/tx\/[\w-]+$/.test(k)||/^data\/users\/saya\/(bajet|tetap|komitmen-\d{4}-\d\d)$/.test(k)));
-    try{for(const [k,v] of good){old[k]=localStorage.getItem(P+k);localStorage.setItem(P+k,JSON.stringify(v));if(k.includes('/tx/'))n++;if(k.includes('/komitmen-'))b++}}
-    catch(e){for(const k in old)old[k]===null?localStorage.removeItem(P+k):localStorage.setItem(P+k,old[k]);throw e}
-    tell();return good.length?{n,b}:null}};
+  semak(o){const good=Object.entries(o&&typeof o==='object'?o:{}).filter(([k,v])=>v&&typeof v==='object'&&(/^data\/users\/saya\/\d{4}-\d\d\/tx\/[\w-]+$/.test(k)||/^data\/users\/saya\/(bajet|tetap|komitmen-\d{4}-\d\d)$/.test(k)));
+    return{good,n:good.filter(([k])=>k.includes('/tx/')).length,b:good.filter(([k])=>k.includes('/komitmen-')).length}},
+  // ganti=true: simpanan jadi sama seperti fail. ganti=false: tambah yang belum ada sahaja
+  import(good,ganti){
+    const before=Object.fromEntries(keys().map(k=>[k,localStorage.getItem(P+k)]));let n=0;
+    try{
+      if(ganti)for(const k of keys())localStorage.removeItem(P+k);
+      for(const [k,v] of good){if(!ganti&&k in before)continue;localStorage.setItem(P+k,JSON.stringify(v));n++}
+    }catch(e){for(const k of keys())localStorage.removeItem(P+k);for(const k in before)localStorage.setItem(P+k,before[k]);tell();throw e}
+    tell();return n}};
 addEventListener('storage',tell);
 navigator.storage?.persist?.().catch(()=>{});
 }
@@ -277,7 +290,15 @@ const HUE={"makan": "#e8852b", "dapur": "#2fa66a", "minyak": "#e5574f", "bil": "
 const DEL="<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>";
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]||ICON.lain}</svg>`;
 const icon=k=>`<span class="ic" style="--c:${HUE[k]||HUE.lain}">${svg(k)}</span>`;
-const sheet=(id,on)=>{const d=$(id).closest('dialog');if(on){if(!d.open)d.showModal();d.scrollTop=0}else if(d.open)d.close()};
+const base={},sig=id=>JSON.stringify([[...$(id).querySelectorAll('input,select')].map(e=>e.value),id==='borang'?f:id==='fe'?fstart:id==='kf'?rep:0]);
+const calm=id=>{const a=$(id).querySelector('.act');a.classList.remove('q');a.querySelector('.ask')?.remove()};
+const sheet=(id,on)=>{const d=$(id).closest('dialog');calm(id);if(on){if(!d.open)d.showModal();d.scrollTop=0;base[id]=sig(id)}else if(d.open)d.close()};
+// tutup borang; tanya dahulu jika ada perubahan yang belum disimpan
+function leave(id){
+  if((id==='borang'&&!edit)||sig(id)===base[id]){sheet(id,false);return}
+  const a=$(id).querySelector('.act');if(a.classList.contains('q'))return;
+  const w=document.createElement('div');w.className='ask';w.setAttribute('role','alert');w.innerHTML='<p>Leave without saving your changes?</p><button type="button" class="main">Keep editing</button><button type="button">Discard</button>';
+  const [k,x]=w.querySelectorAll('button');k.onclick=()=>calm(id);x.onclick=()=>sheet(id,false);a.classList.add('q');a.append(w);k.focus()}
 let db=null,uid=null,dl=null,month=day().slice(0,7),tx=[],loaded=false,stop=null,timer=0;
 let bajet={},bajetReady=false,edit=null,gone=null,toastT=0;
 let f={j:'out',k:'makan',h:'0'};
@@ -348,7 +369,7 @@ const bitty=n=>/petrol|minyak|\btng\b|touch|setel|grocer|dapur|pasar|food|makan|
 const link=x=>{const c=OUT[x.c]?x.c:'';if(OUT[x.k])return{k:x.k,c:c?x.k:''};const k=c||guess(String(x.n||''));return{k,c:c||(bitty(String(x.n||''))?k:'')}};
 const GOF={minyak:'hidup',dapur:'hidup',makan:'hidup',simpan:'simpan',beli:'gaya',hiburan:'gaya'};
 const COPT=Object.entries(OUT).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
-const clean=v=>v&&{gaji:Number(v.gaji)||0,items:(Array.isArray(v.items)?v.items:[]).filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id),g:GRP[x.g]?x.g:'tetap',n:String(x.n||''),s:Number(x.s)||0,r:String(x.r||''),...link(x),ok:x.ok===true}))};
+const clean=v=>v&&{gaji:Number(v.gaji)||0,gk:Number(v.gk)||0,items:(Array.isArray(v.items)?v.items:[]).filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id),g:GRP[x.g]?x.g:'tetap',n:String(x.n||''),s:Number(x.s)||0,r:String(x.r||''),...link(x),ok:x.ok===true}))};
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const alloc=()=>{const a={};kom?.items.forEach(x=>{if(x.c)a[x.c]=(a[x.c]||0)+x.s});return a};
 const mname=m=>BLN[+m.slice(5)-1]+' '+m.slice(0,4);
@@ -372,7 +393,7 @@ async function saveFixed(items,gaji,start,oldGaji){
         if(n){const y={...x};for(const k of['n','s','r','g','c','k'])if(!w||w[k]!==n[k])y[k]=n[k];it.push(y)}
         else if(!w||x.ok)it.push(x)}
       for(const n of items)if(!was.has(n.id)&&!it.some(x=>x.id===n.id))it.push({...n,ok:false});
-      await kref(m).set({gaji:!v.gaji||v.gaji===oldGaji?gaji:v.gaji,items:it});
+      await kref(m).set({gaji:!v.gaji||v.gaji===oldGaji?gaji:v.gaji,gk:v.gk,items:it});
     }
     await db.doc(DP()+'tetap').set({gaji,from:o&&o.from<start?o.from:start,items:items.map(({ok,...x})=>x)});
     return before;
@@ -391,7 +412,7 @@ function fopen(){
   fdraw();sheet('fe',true);
 }
 $('fixbtn').onclick=$('fixbtn2').onclick=$('fixbtn3').onclick=()=>{if(!db||!uid){toast('Records are not ready yet.');return}fopen()};
-$('fex').onclick=()=>{sheet('fe',false)};
+$('fex').onclick=()=>leave('fe');
 $('feadd').onclick=()=>{frows.push({n:'',a:''});fdraw();$('fn-'+(frows.length-1)).focus()};
 $('fe').oninput=e=>{const d=e.target.dataset;if(d.i){const x=frows[d.i];x[d.k]=e.target.value;if(d.k==='k'||d.k==='t')x.set=true;else if(d.k==='n'&&!x.set){x.k=guess(x.n);x.t=bitty(x.n)?'bit':'one';$('fk-'+d.i).value=x.k;$('ft-'+d.i).value=x.t}}fsum()};
 $('ferows').onclick=e=>{const i=e.target.dataset.x;if(i){frows.splice(i,1);fdraw()}};
@@ -406,9 +427,32 @@ $('fe').onsubmit=async e=>{e.preventDefault();
   if(p){sheet('fe',false);gone=back(p,'Change undone.');toast(`Saved. Deducted from ${mname(st)}.`,true);scrollTo(0,0)}};
 // bayaran tetap yang turut direkod dalam Daily
 const isPay=t=>!!t.p&&!!kom?.items.some(x=>x.id===t.p);
-const findDup=()=>{const taken=new Set(tx.map(t=>t.p));for(const t of tx)if(t.j==='out'&&(!t.p||(t.p!=='-'&&!isPay(t)))&&t.s>=5000&&t.k!=='makan'&&t.k!=='dapur'){const x=kom?.items.find(x=>!x.c&&x.s===t.s&&!taken.has(x.id));if(x)return{t,x}}};
-async function answer(same){const d=findDup();if(!d)return;const {id,...v}=d.t;try{await col(month).doc(id).set({...v,p:same?d.x.id:'-'});if(same)await saveK({...kom,items:kom.items.map(x=>x.id===d.x.id?{...x,ok:true}:x)});toast(same?'Counted once and marked as paid.':'Kept as separate spending.')}catch(e){toast(why(e))}}
-$('dupy').onclick=()=>answer(true);$('dupn').onclick=()=>answer(false);
+const words=n=>String(n).toLowerCase().match(/[a-z]{4,}/g)||[];
+// rekod yang mungkin bayaran tetap yang sama: kategori sama dengan jumlah hampir atau nama sama, atau jumlah tepat sama
+function findDup(){
+  const taken=new Set(tx.map(t=>t.p)),open=(kom?.items||[]).filter(x=>!x.c&&x.s&&!taken.has(x.id));let best=null;
+  for(const t of tx){if(t.j!=='out'||t.p==='-'||isPay(t))continue;
+    for(const x of open){const d=Math.abs(t.s-x.s),same=t.k===x.k,named=words(t.n).some(w=>words(x.n).includes(w));
+      if((same&&(d<=Math.max(300,x.s*.1)||named&&d<=x.s*.5))||(named&&d<=x.s*.1)||(!d&&t.s>=5000&&t.k!=='makan'&&t.k!=='dapur')){const v=d/x.s+(named?0:.05)+(same?0:.05);if(!best||v<best.v)best={t,x,v}}}}
+  return best}
+async function answer(d,same){const {id,...v}=d.t;try{
+  await col(month).doc(id).set({...v,p:same?d.x.id:'-'});
+  if(same)await saveK({...kom,items:kom.items.map(x=>x.id===d.x.id?{...x,s:d.t.s,ok:true}:x)});
+  toast(same?'Counted once and marked as paid.':'Kept as separate spending.')}catch(e){toast(why(e))}}
+const memo=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('duitharian-'+k));localStorage.setItem('duitharian-'+k,JSON.stringify(v))}catch{return null}};
+const DAY=864e5,since=t=>t?Math.floor((Date.now()-t)/DAY):Infinity;
+let asking=null;
+function nextAsk(){
+  if(!loaded)return null;
+  const d=findDup();
+  if(d)return{q:`${d.x.n} (${rm(d.x.s)}) is deducted every month, and you also recorded ${rm(d.t.s)}${d.t.n?` "${d.t.n}"`:''} under ${name(d.t)}. Is it the same payment?${d.t.s!==d.x.s?` If yes, ${d.x.n} becomes ${rm(d.t.s)} for ${mname(month)} only.`:''}`,y:'Same payment',n:'Different',Y:()=>answer(d,true),N:()=>answer(d,false)};
+  const g=sum(tx.filter(t=>t.j==='in'&&t.k==='gaji'));
+  if(kom?.gaji&&g&&g!==kom.gaji&&g!==kom.gk)return{q:`Your salary is ${rm(kom.gaji)} in Monthly, but you recorded ${rm(g)}. Which one is right for ${mname(month)}?`,y:'Use '+rm(g),n:'Keep '+rm(kom.gaji),Y:async()=>{if(await saveK({...kom,gaji:g}))toast('Salary updated for '+mname(month)+'.')},N:()=>saveK({...kom,gk:g})};
+  const b=memo('sandaran')||{};
+  if(since(b.t)>=7&&since(b.later)>=3&&Object.keys(sandaran.eksport()).length>=5)return{q:b.t?`Your last backup was ${since(b.t)} days ago. Save a new one?`:'You have no backup yet. If this phone is lost or Chrome data is cleared, your records are gone.',y:'Save backup',n:'Later',Y:()=>$('sandar').click(),N:()=>{memo('sandaran',{...b,later:Date.now()});draw()}};
+  return null}
+let busy=false;const reply=async k=>{if(!asking||busy)return;busy=true;try{await asking[k]()}finally{busy=false}};
+$('dupy').onclick=()=>reply('Y');$('dupn').onclick=()=>reply('N');
 async function saveK(v,m=month){try{await kref(m).set(v);return true}catch(x){toast(why(x));return false}}
 function drawK(so,si){
   for(const b of $('tab').querySelectorAll('[data-v]'))b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
@@ -432,7 +476,8 @@ function drawK(so,si){
   $('sub').textContent=!loaded?'':view==='k'?(gaji?`${Math.round(tot/gaji*100)}% of salary goes to commitments`:''):left<0?`${rm(-left)} more than you have`:cur?`Today ${rm(today)}${left>0?`, ${rm(Math.floor(left/dl))} a day left`:''}`:spent?`${rm(Math.round(spent/nd))} spent per day on average`:'';
   $('kosong').hidden=!!kom;$('ada').hidden=$('gbox').hidden=!kom;
   const mt=mst?sum(mst.items):0;$('fixsum').textContent=mst?rm(mt):'Not set yet';$('fixn').textContent=mst?`${mst.items.length} fixed ${mst.items.length===1?'amount':'amounts'}${mst.from>month?', starts '+mname(mst.from):''}`:'Rent, car, bills, savings';$('fixbtn').textContent=mst?'Edit':'Set amounts';$('fixbtn').className=mst?'':'main';
-  const dp=findDup();$('dup').hidden=!dp;if(dp)$('dupt').textContent=`${dp.x.n} (${rm(dp.x.s)}) is deducted as a commitment, and you also recorded ${rm(dp.t.s)} separately${dp.t.n?` "${dp.t.n}"`:''} under ${name(dp.t)}. Is it the same payment?`;
+  asking=nextAsk();$('dup').hidden=!asking;if(asking){$('dupt').textContent=asking.q;$('dupy').textContent=asking.y;$('dupn').textContent=asking.n}
+  {const b=memo('sandaran');$('bila').textContent=b?.t?`Last backup: ${new Date(b.t).getDate()} ${BLN[new Date(b.t).getMonth()]} ${new Date(b.t).getFullYear()}`:'No backup saved yet.';$('batalpulih').hidden=!memo('sebelum')}
   const all=months(),prev=all.filter(x=>x[0]<month&&x[1].items.length).pop();
   $('salin').hidden=!prev;if(prev){$('salin').textContent='Copy from '+mname(prev[0]);$('salin').dataset.m=prev[0]}
   if(kom&&document.activeElement!==$('gaji'))$('gaji').value=kom.gaji?(kom.gaji/100).toFixed(2):'';
@@ -475,7 +520,7 @@ $('kn').oninput=()=>{if(!kset){$('kc').value=guess($('kn').value);$('kt').value=
 const drawW=()=>{for(const b of $('kw').children)b.setAttribute('aria-pressed',b.dataset.v===rep)};
 $('kw').onclick=e=>{const v=e.target.dataset.v;if(v){rep=v;drawW()}};
 function kform(x){$('kwbox').hidden=month<nowM();rep=month<nowM()||(x&&!isFix(x.id))?'one':'all';$('kw').children[0].textContent='From '+mname(month)+' on';drawW();kedit=x?.id||null;$('kft').textContent=x?'Edit commitment':'New commitment';$('kn').value=x?.n||'';$('ks').value=x?(x.s/100).toFixed(2):'';$('kr').value=x?.r||'';$('kg').value=x?.g||'tetap';$('kc').value=x?.k||'lain';$('kt').value=x?.c?'bit':'one';kset=!!x;hint();$('kpadam').hidden=!x;sheet('kf',true);if(!x)$('kn').focus({preventScroll:true})}
-$('tambah').onclick=()=>kform();$('kbatal').onclick=()=>{sheet('kf',false)};
+$('tambah').onclick=()=>kform();$('kbatal').onclick=()=>leave('kf');
 $('kf').onsubmit=async e=>{e.preventDefault();if(!kom)return;const n=$('kn').value.trim(),s=$('ks').value.trim()?parse($('ks').value):0;
   if(!n){toast('Enter a name.');$('kn').focus();return}if(isNaN(s)){toast('Check the amount.');$('ks').focus();return}
   const o={n,s,r:$('kr').value.trim(),g:$('kg').value,k:$('kc').value,c:$('kt').value==='bit'?$('kc').value:''},id=kedit||nid();
@@ -514,9 +559,9 @@ $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
 $('jenis').onclick=e=>{const v=e.target.dataset.v;if(v){f.j=v;drawForm();keep()}};
 $('kat').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k){f.k=k;for(const b of $('kat').children)b.setAttribute('aria-pressed',b.dataset.k===k);keep()}};
 $('hari').onclick=e=>{const v=e.target.dataset.v;if(v){f.h=v;drawForm();if(v==='x'&&!$('tarikh').value)$('tarikh').value=day();keep()}};
-$('batal').onclick=()=>sheet('borang',false);
+$('batal').onclick=()=>leave('borang');
 $('borang').closest('dialog').onclose=()=>{if(edit)reset();err('');keep()};
-$('borang').closest('dialog').onclick=e=>{if(e.target===e.currentTarget)e.target.close()};
+$('borang').closest('dialog').onclick=e=>{if(e.target===e.currentTarget)leave('borang')};
 $('baru').onclick=()=>{drawForm();sheet('borang',true);$('jumlah').focus()};
 $('ulang').onclick=e=>{const t=tx.find(t=>t.id===e.target.dataset.id);if(t){f.j=t.j;f.k=t.k;$('jumlah').value=(t.s/100).toFixed(2);$('nota').value=t.n;drawForm();keep();$('simpan').focus()}};
 
@@ -532,7 +577,7 @@ $('borang').onsubmit=async e=>{
     const ref=old?col(to).doc(old.id):col(to).doc();
     await ref.set({j:f.j,k:f.k,s,n:$('nota').value.trim(),d,c:old?old.c:Date.now(),p:old?.p&&old.s===s?old.p:''});
     if(old&&old.m!==to)await col(old.m).doc(old.id).delete();
-    reset();keep();sheet('borang',false);toast(old?'Record updated.':'Saved: '+rm(s));
+    reset();keep();sheet('borang',false);if(asking)scrollTo(0,0);toast(old?'Record updated.':'Saved: '+rm(s));
     if(to!==month)openMonth(to);
   }catch(x){err(why(x))}
   b.disabled=false;b.textContent=edit?'Save changes':'Save';
@@ -554,7 +599,8 @@ const showBajet=o=>sheet('bajetform',o);
 $('ubahbajet').onclick=()=>{
   if(!bajetReady){toast('Budget is still loading. Try again in a moment.');return}
   $('bajetrow').innerHTML=Object.entries(OUT).map(([k,n])=>`<label class="b">${icon(k)}<span>${esc(n)}</span><input id="b-${k}" inputmode="decimal" autocomplete="off" placeholder="${(()=>{const m=sum((kom?.items||[]).filter(x=>x.k===k));return m?(m/100).toFixed(2):'No limit'})()}" value="${bajet[k]?(bajet[k]/100).toFixed(2):''}"></label>`).join('');showBajet(true)};
-$('bajetbatal').onclick=()=>showBajet(false);
+$('bajetbatal').onclick=()=>leave('bajetform');
+for(const id of['fe','kf','bajetform','borang'])$(id).closest('dialog').oncancel=e=>{e.preventDefault();leave(id)};
 $('bajetform').onsubmit=async e=>{
   e.preventDefault();const had={};
   for(const k in OUT){const v=$('b-'+k).value.trim();if(!v)continue;const s=parse(v);if(isNaN(s)){toast('Check the budget for '+OUT[k]+'.');$('b-'+k).focus();return}if(s)had[k]=s}
@@ -570,11 +616,31 @@ $('csv').onclick=async()=>{
   try{await dl.save({filename:`kira-${month}.csv`,data})}catch(x){toast('The download did not go through.')}
 };
 
-$('sandar').onclick=()=>dl?.save({filename:`kira-backup-${day()}.json`,data:JSON.stringify(sandaran.eksport())});
+const pack=()=>JSON.stringify(sandaran.eksport()),backed=()=>{memo('sandaran',{t:Date.now()});draw()};
+$('sandar').onclick=async()=>{try{await dl.save({filename:`kira-backup-${day()}.json`,data:pack()});backed();toast('Backup saved to Downloads. Keep a copy outside this phone.')}catch{toast('The backup could not be saved.')}};
+const shareFile=()=>new File([pack()],`kira-backup-${day()}.txt`,{type:'text/plain'});
+try{$('kongsi').hidden=!navigator.canShare?.({files:[shareFile()]})}catch{}
+$('kongsi').onclick=async()=>{try{await navigator.share({files:[shareFile()],title:'Kira backup'});backed()}catch(e){if(e?.name!=='AbortError')toast('Could not open sharing. Use Save backup instead.')}};
 $('pulih').onclick=$('muat').onclick=()=>$('fail').click();
+let incoming=null;
 $('fail').onchange=async()=>{const x=$('fail').files[0];if(!x)return;
-  try{const n=sandaran.import(JSON.parse(await x.text()));toast(n?`Restored ${n.n} daily records and ${n.b} months of commitments.`:'This file is not a Kira backup.');if(n?.b)view='k';draw();if(n)scrollTo(0,0)}catch(e){toast('The backup could not be restored.')}
-  $('fail').value=''};
+  try{incoming=sandaran.semak(JSON.parse(await x.text()))}catch{incoming=null}
+  $('fail').value='';
+  if(!incoming?.good.length){toast('This file is not a Kira backup.');return}
+  const now=sandaran.semak(sandaran.eksport());
+  if(!now.good.length){restore(false);return}
+  $('pinfo').textContent=`The file has ${incoming.n} daily records and ${incoming.b} ${incoming.b===1?'month':'months'} of commitments. This phone has ${now.n} and ${now.b}.`;sheet('pform',true)};
+function restore(ganti){
+  const before=sandaran.eksport(),had=Object.keys(before).length;
+  if(had)memo('sebelum',before);
+  try{const n=sandaran.import(incoming.good,ganti);sheet('pform',false);if(incoming.b)view='k';scrollTo(0,0);draw();
+    if(had){gone={fn:undoRestore};toast(ganti?'Replaced with the backup.':n?`Added ${n} missing ${n===1?'item':'items'}.`:'Nothing was missing.',true)}else toast(`Restored ${incoming.n} daily records and ${incoming.b} months of commitments.`)}
+  catch(e){sheet('pform',false);toast('The backup could not be restored. Your records are unchanged.')}
+}
+const undoRestore=async()=>{const b=memo('sebelum');if(!b){toast('Nothing to undo.');return}try{sandaran.import(sandaran.semak(b).good,true);localStorage.removeItem('duitharian-sebelum');draw();toast('Your earlier records are back.')}catch{toast('Could not undo the restore.')}};
+$('padd').onclick=()=>restore(false);$('pform').onsubmit=e=>{e.preventDefault()};$('prep').onclick=()=>restore(true);$('pbatal').onclick=()=>sheet('pform',false);
+$('batalpulih').onclick=()=>ask2();
+function ask2(){const b=$('batalpulih');if(b.dataset.sure){delete b.dataset.sure;b.textContent='Undo last restore';undoRestore()}else{b.dataset.sure=1;b.textContent='Tap again: go back to before';setTimeout(()=>{delete b.dataset.sure;b.textContent='Undo last restore'},5000)}}
 // kekalkan borang bila halaman dikemas kini
 const hot=window.claude?.hot;
 const snap=()=>({f,edit,month,a:$('jumlah').value,n:$('nota').value,t:$('tarikh').value,q:$('cari').value,b:$('bajetform').hidden?null:Object.fromEntries(Object.keys(OUT).map(k=>[k,$('b-'+k)?.value||'']))});
